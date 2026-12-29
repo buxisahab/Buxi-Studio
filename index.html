@@ -6,39 +6,101 @@
   <title>Buxi Studio — 3D, Texture &amp; HDRI CDN Scraper</title>
   <meta name="description" content="Buxi Studio: Browse, stream, and download 2,488+ CC0 3D models, PBR textures, and HDRIs directly from CDN." />
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    body.golden-glass {
+      background:
+        radial-gradient(circle at 12% 15%, rgba(251, 191, 36, 0.28) 0%, transparent 42%),
+        radial-gradient(circle at 88% 20%, rgba(245, 158, 11, 0.20) 0%, transparent 45%),
+        radial-gradient(circle at 55% 88%, rgba(253, 230, 138, 0.45) 0%, transparent 50%),
+        linear-gradient(160deg, #fffdf7 0%, #fef8e7 52%, #fcf1d6 100%) !important;
+      color: #1f1910 !important;
+    }
+    .glass-panel {
+      background: rgba(255, 253, 248, 0.65) !important;
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border-color: rgba(180, 130, 35, 0.18) !important;
+      box-shadow: 0 8px 30px rgba(140, 95, 15, 0.06);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.72) !important;
+      backdrop-filter: blur(14px) saturate(150%);
+      -webkit-backdrop-filter: blur(14px) saturate(150%);
+      border-color: rgba(180, 130, 35, 0.18) !important;
+      box-shadow: 0 4px 16px rgba(140, 95, 15, 0.06);
+    }
+    .glass-card:hover {
+      background: rgba(255, 255, 255, 0.90) !important;
+      border-color: rgba(195, 135, 20, 0.42) !important;
+      box-shadow: 0 10px 24px rgba(160, 105, 10, 0.12);
+    }
+    .glass-card.active-card {
+      border-color: #b45309 !important;
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.32), 0 10px 26px rgba(180, 110, 10, 0.16) !important;
+    }
+    .glass-input {
+      background: rgba(255, 255, 255, 0.75) !important;
+      border-color: rgba(180, 130, 35, 0.22) !important;
+      color: #1f1910 !important;
+    }
+    .glass-input::placeholder {
+      color: #7c6b50 !important;
+    }
+    .gold-btn {
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%) !important;
+      color: #fffdf7 !important;
+      border: 1px solid rgba(180, 83, 9, 0.45) !important;
+      box-shadow: 0 4px 14px rgba(180, 83, 9, 0.25);
+    }
+    .gold-btn:hover:not(:disabled) {
+      filter: brightness(1.06);
+      box-shadow: 0 6px 18px rgba(180, 83, 9, 0.32);
+    }
+    .muted-gold { color: #6e5d42 !important; }
+    .pill-gold {
+      background: rgba(245, 158, 11, 0.14) !important;
+      color: #92400e !important;
+      border: 1px solid rgba(217, 119, 6, 0.25) !important;
+    }
+    .glass-sub {
+      background: rgba(255, 250, 238, 0.72) !important;
+      border-color: rgba(180, 130, 35, 0.18) !important;
+      color: #292014 !important;
+    }
+  </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 h-screen overflow-hidden flex flex-col">
+<body class="golden-glass antialiased m-0 p-0 h-screen overflow-hidden flex flex-col">
 
   <!-- Header -->
-  <header class="shrink-0 z-20 bg-[var(--card)] border-b border-[var(--border)] px-4 py-3 space-y-2.5">
+  <header class="shrink-0 z-20 glass-panel border-b px-4 py-3 space-y-2.5">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
-        <div class="w-7 h-7 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-sm select-none">B</div>
-        <h1 class="text-base font-semibold tracking-tight text-[var(--foreground)]">Buxi Studio</h1>
-        <span class="text-xs px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--muted-foreground)] font-medium">CC0 CDN</span>
+        <div class="w-7 h-7 rounded-lg gold-btn flex items-center justify-center font-bold text-sm select-none">B</div>
+        <h1 class="text-base font-bold tracking-tight text-[#1f1910]">Buxi Studio</h1>
+        <span class="text-xs px-2 py-0.5 rounded-md pill-gold font-semibold">CC0 CDN</span>
       </div>
 
       <nav id="type-tabs" class="flex items-center gap-1 overflow-x-auto whitespace-nowrap max-w-full pb-0.5">
-        <button data-type="all" class="type-tab px-2.5 py-1 rounded-md text-xs font-medium transition-colors bg-[var(--primary)] text-[var(--primary-foreground)]">All (2,488)</button>
-        <button data-type="model" class="type-tab px-2.5 py-1 rounded-md text-xs font-medium transition-colors bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Models (522)</button>
-        <button data-type="texture" class="type-tab px-2.5 py-1 rounded-md text-xs font-medium transition-colors bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Textures (878)</button>
-        <button data-type="hdri" class="type-tab px-2.5 py-1 rounded-md text-xs font-medium transition-colors bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">HDRIs (1,088)</button>
+        <button data-type="all" class="type-tab px-2.5 py-1 rounded-md text-xs font-medium transition-colors gold-btn">All (2,488)</button>
+        <button data-type="model" class="type-tab px-2.5 py-1 rounded-md text-xs font-medium transition-colors glass-sub text-[#6e5d42] hover:text-[#1f1910]">Models (522)</button>
+        <button data-type="texture" class="type-tab px-2.5 py-1 rounded-md text-xs font-medium transition-colors glass-sub text-[#6e5d42] hover:text-[#1f1910]">Textures (878)</button>
+        <button data-type="hdri" class="type-tab px-2.5 py-1 rounded-md text-xs font-medium transition-colors glass-sub text-[#6e5d42] hover:text-[#1f1910]">HDRIs (1,088)</button>
       </nav>
     </div>
 
     <div class="flex flex-wrap items-center gap-2">
       <div class="relative flex-1 min-w-[180px]">
         <input id="search" type="search" placeholder="Search 2,488 assets (chair, rock, brick, sunset)..."
-          class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] px-3 py-1.5 text-xs text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:border-[var(--primary)]" />
+          class="w-full rounded-lg glass-input border px-3 py-1.5 text-xs focus:outline-none" />
       </div>
-      <button id="toggle-filters" class="sm:hidden px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-xs font-medium text-[var(--foreground)]">
+      <button id="toggle-filters" class="sm:hidden px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-xs font-medium text-[#1f1910]">
         Filters
       </button>
       <div id="filter-controls" class="hidden sm:flex items-center gap-2 w-full sm:w-auto">
-        <select id="category" class="flex-1 sm:flex-none rounded-lg bg-[var(--background)] border border-[var(--border)] px-2.5 py-1.5 text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+        <select id="category" class="flex-1 sm:flex-none rounded-lg glass-input border px-2.5 py-1.5 text-xs focus:outline-none">
           <option value="">All categories</option>
         </select>
-        <select id="resolution" class="rounded-lg bg-[var(--background)] border border-[var(--border)] px-2.5 py-1.5 text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+        <select id="resolution" class="rounded-lg glass-input border px-2.5 py-1.5 text-xs focus:outline-none">
           <option value="1k">1K</option>
           <option value="2k" selected>2K</option>
           <option value="4k">4K</option>
@@ -51,8 +113,8 @@
   <!-- Main Workspace -->
   <main class="flex-1 grid grid-cols-1 md:grid-cols-12 min-h-0 overflow-hidden">
     <!-- Asset Browser (Master) -->
-    <section id="browser-pane" class="md:col-span-7 lg:col-span-8 flex flex-col h-full min-h-0 overflow-hidden border-r border-[var(--border)]">
-      <div class="flex items-center justify-between px-4 py-2 border-b border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+    <section id="browser-pane" class="md:col-span-7 lg:col-span-8 flex flex-col h-full min-h-0 overflow-hidden border-r border-[rgba(180,130,35,0.16)]">
+      <div class="flex items-center justify-between px-4 py-2 border-b border-[var(--border)] text-xs muted-gold">
         <span id="count-label" class="tabular-nums font-medium">2,488 assets</span>
         <span>Sorted by popularity</span>
       </div>
@@ -60,64 +122,64 @@
     </section>
 
     <!-- Inspector & Download Studio (Detail) -->
-    <aside id="inspector-pane" class="hidden md:flex md:col-span-5 lg:col-span-4 flex-col h-full min-h-0 overflow-hidden bg-[var(--card)]">
+    <aside id="inspector-pane" class="hidden md:flex md:col-span-5 lg:col-span-4 flex-col h-full min-h-0 overflow-hidden glass-panel">
       <div class="md:hidden flex items-center justify-between px-4 py-2.5 border-b border-[var(--border)]">
         <button id="back-btn" class="text-xs font-medium text-[var(--primary)] hover:underline">&larr; Back to assets</button>
-        <span class="text-xs text-[var(--muted-foreground)]">Inspector</span>
+        <span class="text-xs muted-gold">Inspector</span>
       </div>
 
       <div class="flex-1 min-h-0 overflow-y-auto p-4 space-y-4">
         <!-- Preview Image -->
-        <div class="relative rounded-xl overflow-hidden bg-[var(--background)] border border-[var(--border)] aspect-video flex items-center justify-center">
+        <div class="relative rounded-xl overflow-hidden glass-sub border aspect-video flex items-center justify-center">
           <img id="preview-img" class="w-full h-full object-cover hidden" alt="Asset preview" />
-          <div id="preview-empty" class="text-xs text-[var(--muted-foreground)] p-4 text-center">Select an asset to inspect &amp; download</div>
-          <span id="preview-type-badge" class="hidden absolute top-2.5 right-2.5 text-xs font-semibold uppercase px-2 py-0.5 rounded-md bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]"></span>
+          <div id="preview-empty" class="text-xs muted-gold p-4 text-center">Select an asset to inspect &amp; download</div>
+          <span id="preview-type-badge" class="hidden absolute top-2.5 right-2.5 text-xs font-semibold uppercase px-2 py-0.5 rounded-md pill-gold"></span>
         </div>
 
         <!-- Title & Metadata -->
         <div class="space-y-1.5">
-          <h2 id="selected-name" class="text-base font-semibold text-[var(--foreground)]">Select any asset</h2>
-          <p id="selected-meta" class="text-xs text-[var(--muted-foreground)]">3D Models, PBR Textures &amp; HDRIs via CDN</p>
+          <h2 id="selected-name" class="text-base font-semibold text-[#1f1910]">Select any asset</h2>
+          <p id="selected-meta" class="text-xs muted-gold">3D Models, PBR Textures &amp; HDRIs via CDN</p>
           <div id="selected-tags" class="flex flex-wrap gap-1.5 pt-1"></div>
         </div>
 
         <!-- Direct CDN URL -->
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-[var(--muted-foreground)]">Direct CDN URL</span>
-            <span id="res-label" class="text-xs font-mono text-[var(--muted-foreground)]">2k</span>
+            <span class="text-xs font-medium muted-gold">Direct CDN URL</span>
+            <span id="res-label" class="text-xs font-mono muted-gold">2k</span>
           </div>
-          <div id="cdn-url-box" class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2.5 font-mono text-xs text-[var(--foreground)] break-all select-all">
+          <div id="cdn-url-box" class="rounded-lg glass-input border p-2.5 font-mono text-xs break-all select-all">
             —
           </div>
         </div>
 
         <!-- Download & Export Controls -->
         <div class="space-y-2.5 pt-1">
-          <label class="block text-xs font-medium text-[var(--muted-foreground)]" for="dl-format">Export / Download Format</label>
+          <label class="block text-xs font-medium muted-gold" for="dl-format">Export / Download Format</label>
           <div class="flex gap-2">
-            <select id="dl-format" class="flex-1 rounded-lg bg-[var(--background)] border border-[var(--border)] px-2.5 py-2 text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]"></select>
-            <button id="download-btn" disabled class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 disabled:opacity-40 transition-opacity">
+            <select id="dl-format" class="flex-1 rounded-lg glass-input border px-2.5 py-2 text-xs focus:outline-none"></select>
+            <button id="download-btn" disabled class="px-4 py-2 rounded-lg gold-btn text-xs font-semibold disabled:opacity-40 transition-all">
               Download
             </button>
           </div>
 
           <div class="grid grid-cols-2 gap-2">
-            <button id="copy-manifest" disabled class="px-3 py-2 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-xs font-medium text-[var(--foreground)] hover:opacity-90 disabled:opacity-40">
+            <button id="copy-manifest" disabled class="px-3 py-2 rounded-lg glass-sub border text-xs font-semibold hover:opacity-90 disabled:opacity-40">
               Copy CDN JSON
             </button>
-            <button id="copy-code" disabled class="px-3 py-2 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-xs font-medium text-[var(--foreground)] hover:opacity-90 disabled:opacity-40">
+            <button id="copy-code" disabled class="px-3 py-2 rounded-lg glass-sub border text-xs font-semibold hover:opacity-90 disabled:opacity-40">
               Copy Game Code
             </button>
           </div>
         </div>
 
-        <div id="status-toast" class="text-xs text-[var(--muted-foreground)] bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2">
+        <div id="status-toast" class="text-xs muted-gold glass-sub border rounded-lg px-3 py-2">
           Ready — pick any model, texture, or HDRI
         </div>
       </div>
 
-      <footer class="px-4 py-2.5 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)] flex items-center justify-between">
+      <footer class="px-4 py-2.5 border-t border-[var(--border)] text-xs muted-gold flex items-center justify-between">
         <span>Buxi Studio</span>
         <span>Powered by <a href="https://polyhaven.com/" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline">Poly Haven</a> (CC0)</span>
       </footer>
@@ -248,8 +310,8 @@
         const card = document.createElement('button');
         card.type = 'button';
         card.className =
-          'text-left rounded-xl overflow-hidden bg-[var(--card)] border transition-all flex flex-col hover:-translate-y-0.5 ' +
-          (isActive ? 'border-[var(--primary)] ring-1 ring-[var(--primary)]' : 'border-[var(--border)] hover:border-[var(--muted-foreground)]');
+          'text-left rounded-xl overflow-hidden glass-card border transition-all flex flex-col hover:-translate-y-0.5 ' +
+          (isActive ? 'active-card' : '');
 
         const subMeta = m.t === 'model'
           ? (m.polycount || 0).toLocaleString() + ' tris'
@@ -258,11 +320,11 @@
         card.innerHTML =
           '<div class="relative w-full h-28 bg-[var(--background)] overflow-hidden">' +
             '<img src="' + m.thumbnail_url + '" loading="lazy" alt="' + (m.name || m.id) + '" class="w-full h-full object-cover" />' +
-            '<span class="absolute top-2 right-2 text-xs font-medium uppercase px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">' + m.t + '</span>' +
+            '<span class="absolute top-2 right-2 text-xs font-medium uppercase px-1.5 py-0.5 rounded pill-gold">' + m.t + '</span>' +
           '</div>' +
           '<div class="p-2.5 w-full">' +
-            '<div class="text-xs font-semibold text-[var(--foreground)] truncate">' + (m.name || m.id) + '</div>' +
-            '<div class="text-xs text-[var(--muted-foreground)] truncate mt-0.5">' + subMeta + '</div>' +
+            '<div class="text-xs font-semibold text-[#1f1910] truncate">' + (m.name || m.id) + '</div>' +
+            '<div class="text-xs muted-gold truncate mt-0.5">' + subMeta + '</div>' +
           '</div>';
 
         card.addEventListener('click', () => {
@@ -382,7 +444,7 @@
       tagsEl.innerHTML = '';
       (asset.tags || []).slice(0, 6).forEach((t) => {
         const span = document.createElement('span');
-        span.className = 'text-xs px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--muted-foreground)]';
+        span.className = 'text-xs px-2 py-0.5 rounded bg-[var(--secondary)] muted-gold';
         span.textContent = t;
         tagsEl.appendChild(span);
       });
@@ -471,9 +533,9 @@
       const btn = e.target.closest('.type-tab');
       if (!btn) return;
       document.querySelectorAll('.type-tab').forEach((b) => {
-        b.className = 'type-tab px-2.5 py-1 rounded-md text-xs font-medium transition-colors bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+        b.className = 'type-tab px-2.5 py-1 rounded-md text-xs font-medium transition-colors glass-sub text-[#6e5d42] hover:text-[#1f1910]';
       });
-      btn.className = 'type-tab px-2.5 py-1 rounded-md text-xs font-medium transition-colors bg-[var(--primary)] text-[var(--primary-foreground)]';
+      btn.className = 'type-tab px-2.5 py-1 rounded-md text-xs font-medium transition-colors gold-btn';
       activeType = btn.dataset.type;
       populateCategories();
       renderGrid();
