@@ -216,6 +216,61 @@
         box-shadow: 0 3px 10px rgba(180, 83, 9, 0.28);
       }
     }
+
+    /* Chrome Android 'Desktop site' mode (~980px virtual width on a touch phone) */
+    @media (pointer: coarse) and (min-width: 720px) {
+      header { padding: 22px 24px !important; gap: 18px !important; }
+      header h1 { font-size: 38px !important; }
+      header .w-8.h-8 { width: 64px !important; height: 64px !important; font-size: 30px !important; border-radius: 18px !important; }
+      header .pill-gold { font-size: 22px !important; padding: 5px 14px !important; border-radius: 10px !important; }
+      #count-label-top { font-size: 24px !important; }
+      #search, #category, #resolution {
+        font-size: 28px !important;
+        padding: 16px 20px !important;
+        min-height: 74px !important;
+        border-radius: 16px !important;
+      }
+      #category { max-width: 260px !important; }
+      #count-label, #browser-pane > div:first-child span { font-size: 24px !important; }
+      #browser-pane > div:first-child { padding: 14px 20px !important; }
+      #model-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 22px !important;
+        padding: 20px 20px 150px 20px !important;
+      }
+      .glass-card { min-height: 410px !important; border-radius: 24px !important; }
+      .asset-card-img { height: 280px !important; }
+      .glass-card .p-2\.5 { padding: 20px !important; }
+      .glass-card .text-xs.font-bold.text-\[\#1f1910\] { font-size: 28px !important; line-height: 1.25 !important; }
+      .glass-card .text-xs.muted-gold { font-size: 22px !important; margin-top: 8px !important; }
+      .glass-card .pill-gold { font-size: 20px !important; padding: 5px 12px !important; top: 14px !important; right: 14px !important; border-radius: 10px !important; }
+
+      /* Huge readable Mobile Bottom Sheet */
+      #inspector-pane { border-top-left-radius: 34px !important; border-top-right-radius: 34px !important; }
+      .mobile-sheet-bar { padding: 22px 26px 14px 26px !important; }
+      .mobile-sheet-bar span { font-size: 28px !important; }
+      #close-sheet-btn { font-size: 26px !important; padding: 12px 24px !important; border-radius: 14px !important; }
+      #inspector-pane .p-4 { padding: 24px !important; gap: 20px !important; }
+      #preview-box { border-radius: 22px !important; }
+      #preview-type-badge { font-size: 22px !important; padding: 6px 14px !important; }
+      #selected-name { font-size: 34px !important; line-height: 1.2 !important; }
+      #selected-meta { font-size: 24px !important; }
+      #selected-tags span { font-size: 20px !important; padding: 6px 12px !important; }
+      #res-label, #inspector-pane label, #inspector-pane span { font-size: 22px !important; }
+      #cdn-url-box { font-size: 22px !important; padding: 16px 18px !important; border-radius: 16px !important; }
+      #dl-format, #download-btn, #copy-manifest, #copy-code {
+        font-size: 26px !important;
+        min-height: 76px !important;
+        padding: 16px 22px !important;
+        border-radius: 18px !important;
+      }
+      #status-toast { font-size: 22px !important; padding: 16px 20px !important; border-radius: 16px !important; }
+      #preview-gallery img { width: 136px !important; height: 96px !important; }
+      #preview-gallery span { font-size: 20px !important; padding: 4px 0 !important; }
+      #inspector-pane footer { font-size: 22px !important; padding: 18px 24px !important; }
+      .mobile-bottom-nav { padding: 12px !important; gap: 10px !important; border-radius: 26px !important; left: 16px !important; right: 16px !important; bottom: 16px !important; }
+      .mobile-nav-btn { font-size: 26px !important; padding: 20px 10px !important; border-radius: 18px !important; }
+    }
   </style>
 </head>
 <body class="golden-glass antialiased flex flex-col">
