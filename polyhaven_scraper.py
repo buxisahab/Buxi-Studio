@@ -180,9 +180,55 @@ def filter_models(
     return results
 
 
+def download_file(url: str, dest: Path) -> None:
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=60) as resp, dest.open("wb") as f:
+        while True:
+            chunk = resp.read(65536)
+            if not chunk:
+                break
+            f.write(chunk)
+
+
+def download_asset(asset_id: str, out_dir: Path, fmt: str = "gltf", res: str = "2k") -> Path:
+    files = api_get(f"/files/{asset_id}")
+    asset_dir = out_dir / asset_id
+    asset_dir.mkdir(parents=True, exist_ok=True)
+
+    # HDRI download
+    if "hdri" in files and fmt in ("hdr", "exr", "gltf"):
+        hdri_res = files["hdri"]
+        chosen = res if res in hdri_res else next((r for r in ("2k", "1k", "4k", "8k") if r in hdri_res), next(iter(hdri_res)))
+        ext = "exr" if fmt == "exr" else "hdr"
+        url = hdri_res[chosen][ext]["url"]
+        dest = asset_dir / f"{asset_id}_{chosen}.{ext}"
+        download_file(url, dest)
+        return dest
+
+    # Model or Texture download (gltf, fbx, blend, usd)
+    fmt_map = files.get(fmt)
+    if not fmt_map:
+        raise ValueError(f"Format '{fmt}' not available for '{asset_id}'. Available: {list(files.keys())}")
+    chosen = res if res in fmt_map else next((r for r in ("2k", "1k", "4k", "8k") if r in fmt_map), next(iter(fmt_map)))
+    entry = fmt_map[chosen][fmt]
+    main_url = entry["url"]
+    main_name = Path(main_url.split("?")[0]).name
+    main_dest = asset_dir / main_name
+    download_file(main_url, main_dest)
+
+    for rel_path, info in entry.get("include", {}).items():
+        if info.get("url"):
+            safe_rel = Path(rel_path)
+            if not safe_rel.is_absolute() and ".." not in safe_rel.parts:
+                download_file(info["url"], asset_dir / safe_rel)
+
+    return main_dest
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Scrape Poly Haven Models, Textures, and HDRIs CDN URLs for direct streaming in games."
+        description="Buxi Studio — Scrape or download Poly Haven Models, Textures, and HDRIs for games."
     )
     parser.add_argument("-t", "--type", default="all", choices=["all", "models", "textures", "hdris"], help="Asset type to scrape")
     parser.add_argument("-q", "--query", help="Search keyword (e.g. chair, rock, brick, sunset)")
@@ -197,7 +243,19 @@ def main() -> None:
         metavar="ASSET_ID",
         help="Output a single self-contained .gltf JSON with absolute CDN URLs for ASSET_ID",
     )
+    parser.add_argument(
+        "--download",
+        metavar="ASSET_ID",
+        help="Download an asset + all its textures/buffers locally into --out-dir",
+    )
+    parser.add_argument("--format", default="gltf", choices=["gltf", "fbx", "blend", "usd", "hdr", "exr"], help="Format for --download")
+    parser.add_argument("--out-dir", default="./assets", help="Target directory for --download")
     args = parser.parse_args()
+
+    if args.download:
+        dest = download_asset(args.download, Path(args.out_dir), fmt=args.format, res=args.res)
+        print(f"Downloaded {args.download} ({args.format}, {args.res}) -> {dest}")
+        return
 
     if args.export_gltf:
         asset_id = args.export_gltf
