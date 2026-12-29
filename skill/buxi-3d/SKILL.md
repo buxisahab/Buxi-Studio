@@ -1,16 +1,16 @@
 ---
 name: buxi-3d
-description: Use whenever a game or 3D project needs 3D models, PBR textures/materials, or HDRI skyboxes/lighting. Search and download CC0 assets from Poly Haven via Buxi-Studio instead of creating placeholder primitives, convert non-FBX models to FBX for Unity, and wire/update PBR textures and URP materials.
+description: Use whenever a game or 3D project needs 3D models, PBR textures/materials, or HDRI skyboxes/lighting. Search and download CC0 assets via Buxi-Studio instead of creating placeholder primitives, convert non-FBX models to FBX for Unity, and wire/update PBR textures and URP materials.
 metadata:
   category: workflow
-  triggers: buxi-3d, 3d-model, pbr-texture, hdri, skybox, polyhaven, fbx, gltf, glb, unity-urp, threejs, game-assets, cc0, material, terrain-layer
+  triggers: buxi-3d, 3d-model, pbr-texture, hdri, skybox, fbx, gltf, glb, unity-urp, threejs, game-assets, cc0, material, terrain-layer
 ---
 
-# Poly Haven Assets (Models, PBR Textures & HDRIs)
+# Buxi-3D Assets (Models, PBR Textures & HDRIs)
 
 ## Core Rule
 Whenever a project needs **3D models** (rocks, trees, props, barriers, vehicles, buildings), **PBR textures/materials** (mud, sand, grass, asphalt, stone, wood), or **HDRIs/skyboxes**:
-1. **Search Poly Haven first** via `Buxi-Studio` instead of building procedural primitives or placeholder boxes.
+1. **Search Buxi-3D catalog first** via `Buxi-Studio` instead of building procedural primitives or placeholder boxes.
 2. **Download directly** if a suitable CC0 asset exists.
 3. **Convert to `.fbx`** if the downloaded model is in `.gltf`/`.glb`/`.blend` format and the target engine is Unity.
 4. **Update textures and URP materials** so normal maps, occlusion, roughness/smoothness, and scale render correctly.
@@ -28,9 +28,9 @@ git clone --depth 1 https://github.com/buxisahab/Buxi-Studio.git .tools/Buxi-Stu
 ## 2. Search for Assets
 Search by type (`models`, `textures`, `hdris`, or `all`), keyword, resolution (`1k`, `2k`, `4k`), and limit:
 ```bash
-python .tools/Buxi-Studio/polyhaven_scraper.py -t models -q "<keyword>" -r 2k -n 10 -o .tools/polyhaven-assets.json
-python .tools/Buxi-Studio/polyhaven_scraper.py -t textures -q "<keyword>" -r 2k -n 10 -o .tools/polyhaven-textures.json
-python .tools/Buxi-Studio/polyhaven_scraper.py -t hdris -q "<keyword>" -r 2k -n 10 -o .tools/polyhaven-hdris.json
+python .tools/Buxi-Studio/polyhaven_scraper.py -t models -q "<keyword>" -r 2k -n 10 -o .tools/buxi-3d-models.json
+python .tools/Buxi-Studio/polyhaven_scraper.py -t textures -q "<keyword>" -r 2k -n 10 -o .tools/buxi-3d-textures.json
+python .tools/Buxi-Studio/polyhaven_scraper.py -t hdris -q "<keyword>" -r 2k -n 10 -o .tools/buxi-3d-hdris.json
 ```
 Optional filters: `-c <category>` (e.g. `nature`, `outdoor`, `ground`), `--max-polys <N>` for low/mid-poly game models.
 
@@ -42,13 +42,13 @@ Optional filters: `-c <category>` (e.g. `nature`, `outdoor`, `ground`), `--max-p
 Download models directly in `fbx` (or `gltf` if `fbx` is unavailable) and HDRIs in `hdr`/`exr`:
 ```bash
 # 3D Model (FBX + textures)
-python .tools/Buxi-Studio/polyhaven_scraper.py --download <ASSET_ID> --format fbx --res 2k --out-dir Assets/PolyHaven/Models
+python .tools/Buxi-Studio/polyhaven_scraper.py --download <ASSET_ID> --format fbx --res 2k --out-dir Assets/Buxi3D/Models
 
 # PBR Texture Set
-python .tools/Buxi-Studio/polyhaven_scraper.py --download <ASSET_ID> --res 2k --out-dir Assets/PolyHaven/Textures
+python .tools/Buxi-Studio/polyhaven_scraper.py --download <ASSET_ID> --res 2k --out-dir Assets/Buxi3D/Textures
 
 # HDRI Skybox
-python .tools/Buxi-Studio/polyhaven_scraper.py --download <ASSET_ID> --format exr --res 2k --out-dir Assets/PolyHaven/HDRIs
+python .tools/Buxi-Studio/polyhaven_scraper.py --download <ASSET_ID> --format exr --res 2k --out-dir Assets/Buxi3D/HDRIs
 ```
 
 ### Web / Three.js
@@ -67,7 +67,7 @@ blender --background --python-expr "import bpy; bpy.ops.wm.read_factory_settings
 ---
 
 ## 5. Update Textures & URP Materials in Unity
-After downloading/converting assets into `Assets/PolyHaven/...`:
+After downloading/converting assets into `Assets/Buxi3D/...`:
 1. **Normal Maps**: Set `TextureImporter.textureType = TextureImporterType.NormalMap` on `*_nor_gl*` / `*NormalGL*` textures and reimport.
 2. **URP Lit Material (`Universal Render Pipeline/Lit`)**:
    - `_BaseMap` ← `*_diff_*` / `*_Color*`

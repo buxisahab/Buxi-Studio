@@ -27,7 +27,7 @@ Defined in [`skill/buxi-3d/SKILL.md`](skill/buxi-3d/SKILL.md), this skill teache
 
 1. **Search 2,488+ CC0 Assets First** — Never build ugly placeholder boxes when a real photorealistic CC0 model, PBR texture set, or HDRI exists (522 Models, 878 PBR Textures, 1,088 HDRIs).
 2. **Download Locally or Stream via CDN**:
-   - **Unity / Godot / Unreal (Offline)**: Downloads `.fbx`, `.gltf` (+ `.bin` & textures), `.blend`, `.usd`, `.hdr`, or `.exr` straight into `Assets/PolyHaven/...`.
+   - **Unity / Godot / Unreal (Offline)**: Downloads `.fbx`, `.gltf` (+ `.bin` & textures), `.blend`, `.usd`, `.hdr`, or `.exr` straight into `Assets/Buxi3D/...`.
    - **Three.js / Web (Zero-Download)**: Uses [`polyhaven_loader.js`](polyhaven_loader.js) or `--export-gltf` to stream meshes and textures directly from CDN with zero local asset files.
 3. **Auto-Convert Non-FBX Models for Unity**: Converts `.gltf` / `.glb` / `.blend` to `.fbx` via Blender CLI when `.fbx` isn't directly available.
 4. **Configure Unity URP Materials, TerrainLayers & Skyboxes**:
@@ -96,4 +96,4 @@ Open `index.html` in any browser (or host on GitHub Pages) to visually browse al
 
 ## 6. Keywords & Supported Ecosystems
 
-`buxi-3d` · `buxi-studio` · `3d-models` · `pbr-textures` · `hdri-skybox` · `cc0-assets` · `polyhaven` · `unity-urp` · `threejs` · `godot` · `unreal-engine` · `gltf` · `glb` · `fbx` · `blend` · `usd` · `game-development` · `game-assets` · `ai-agent-skill` · `antigravity-skill` · `claude-code-skill` · `cursor-skill` · `codex-skill` · `zero-download-cdn`
+`buxi-3d` · `buxi-studio` · `3d-models` · `pbr-textures` · `hdri-skybox` · `cc0-assets` · `unity-urp` · `threejs` · `godot` · `unreal-engine` · `gltf` · `glb` · `fbx` · `blend` · `usd` · `game-development` · `game-assets` · `ai-agent-skill` · `antigravity-skill` · `claude-code-skill` · `cursor-skill` · `codex-skill` · `zero-download-cdn`

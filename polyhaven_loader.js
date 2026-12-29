@@ -1,7 +1,7 @@
 /**
- * Poly Haven Direct-Stream 3D Model Loader for Three.js
+ * Buxi-3D Direct-Stream 3D Model Loader for Three.js
  * ----------------------------------------------------
- * Streams Poly Haven CC0 3D models directly from dl.polyhaven.org
+ * Streams Buxi-3D CC0 3D models directly from dl.polyhaven.org
  * without downloading files locally. Handles Poly Haven's split
  * CDN paths (where textures live in Models/jpg/<res>/<id>/ instead
  * of relative to the .gltf file) via LoadingManager.setURLModifier.
@@ -19,7 +19,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const API_BASE = 'https://api.polyhaven.com';
 
 /**
- * Search Poly Haven 3D models via the live public API.
+ * Search Buxi-3D models via the live public API.
  * @param {string} [query] - Optional search text
  * @param {object} [opts]
  * @param {string} [opts.category] - Filter by category
@@ -28,7 +28,7 @@ const API_BASE = 'https://api.polyhaven.com';
  */
 export async function searchPolyHavenModels(query = '', opts = {}) {
   const res = await fetch(`${API_BASE}/assets?t=models`);
-  if (!res.ok) throw new Error(`Poly Haven API error: ${res.status}`);
+  if (!res.ok) throw new Error(`Buxi-3D API error: ${res.status}`);
   const data = await res.json();
 
   const q = query.trim().toLowerCase();
@@ -53,7 +53,7 @@ export async function searchPolyHavenModels(query = '', opts = {}) {
 }
 
 /**
- * Resolve the glTF URL and dependency CDN map for a Poly Haven model ID.
+ * Resolve the glTF URL and dependency CDN map for a Buxi-3D model ID.
  * @param {string} assetId
  * @param {'1k'|'2k'|'4k'|'8k'} [resolution='2k']
  */
@@ -86,7 +86,7 @@ export async function getPolyHavenModelUrls(assetId, resolution = '2k') {
 }
 
 /**
- * Load a Poly Haven 3D model directly into Three.js from CDN (zero local files).
+ * Load a Buxi-3D model directly into Three.js from CDN (zero local files).
  * You can pass either an assetId string (e.g. 'ArmChair_01') OR a pre-scraped
  * manifest entry from polyhaven_scraper.py.
  *

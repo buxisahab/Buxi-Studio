@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Poly Haven 3D Model Scraper & Direct-CDN Manifest Generator
+Buxi-3D Model Scraper & Direct-CDN Manifest Generator
 ----------------------------------------------------------
 Fetches 3D model metadata and direct CDN URLs (glTF, .bin, PBR textures)
 from Poly Haven's public API so you can stream models directly in your game
@@ -228,7 +228,7 @@ def download_asset(asset_id: str, out_dir: Path, fmt: str = "gltf", res: str = "
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Buxi Studio — Scrape or download Poly Haven Models, Textures, and HDRIs for games."
+        description="Buxi Studio — Buxi-3D: Scrape or download 3D Models, Textures, and HDRIs for games."
     )
     parser.add_argument("-t", "--type", default="all", choices=["all", "models", "textures", "hdris"], help="Asset type to scrape")
     parser.add_argument("-q", "--query", help="Search keyword (e.g. chair, rock, brick, sunset)")
@@ -236,7 +236,7 @@ def main() -> None:
     parser.add_argument("--max-polys", type=int, help="Maximum polygon count (models)")
     parser.add_argument("-r", "--res", default="2k", choices=["1k", "2k", "4k", "8k"], help="Preferred texture/HDRI resolution")
     parser.add_argument("-n", "--limit", type=int, default=20, help="Max assets to resolve (0 = all)")
-    parser.add_argument("-o", "--output", default="polyhaven_assets.json", help="Output JSON manifest path")
+    parser.add_argument("-o", "--output", default="buxi_3d_assets.json", help="Output JSON manifest path")
     parser.add_argument("--workers", type=int, default=8, help="Concurrent API workers")
     parser.add_argument(
         "--export-gltf",
@@ -269,7 +269,7 @@ def main() -> None:
         print(f"Wrote CDN-linked glTF to {out_path} (no textures or .bin downloaded!)")
         return
 
-    print(f"Fetching Poly Haven catalog ({args.type})...")
+    print(f"Fetching Buxi-3D catalog ({args.type})...")
     all_assets = fetch_all_assets(args.type)
     filtered = filter_models(
         all_assets,
