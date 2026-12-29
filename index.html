@@ -73,6 +73,22 @@
     .asset-card-img { height: 116px; flex-shrink: 0; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes buxi-shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .skeleton-box {
+      background: linear-gradient(90deg, rgba(245, 232, 200, 0.7) 25%, rgba(255, 250, 235, 0.95) 50%, rgba(245, 232, 200, 0.7) 75%);
+      background-size: 200% 100%;
+      animation: buxi-shimmer 1.4s ease-in-out infinite;
+    }
+    .img-fade {
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .img-fade.loaded {
+      opacity: 1;
+    }
 
     /* Desktop Split vs Mobile App Sheet */
     .workspace {
@@ -267,7 +283,7 @@
 
       <div class="flex-1 min-h-0 overflow-y-auto p-4 space-y-3.5">
         <div class="space-y-2">
-          <div class="relative rounded-xl overflow-hidden glass-sub aspect-video flex items-center justify-center">
+          <div id="preview-box" class="relative rounded-xl overflow-hidden glass-sub aspect-video flex items-center justify-center">
             <img id="preview-img" class="w-full h-full object-contain bg-[#f7efe0] hidden" alt="Asset preview" />
             <div id="preview-empty" class="text-xs muted-gold p-4 text-center">Select an asset to inspect &amp; download</div>
             <span id="preview-type-badge" class="hidden absolute top-2.5 right-2.5 text-xs font-bold uppercase px-2 py-0.5 rounded-md pill-gold"></span>
@@ -433,8 +449,8 @@
         const subMeta = m.t === 'model' ? (m.polycount || 0).toLocaleString() + ' tris' : (m.categories || []).slice(0, 2).join(', ') || m.t;
 
         card.innerHTML =
-          '<div class="asset-card-img relative w-full bg-[#f5ebd4] overflow-hidden">' +
-            '<img src="' + m.thumbnail_url + '" loading="lazy" alt="' + (m.name || m.id) + '" class="w-full h-full object-cover" />' +
+          '<div class="asset-card-img skeleton-box relative w-full overflow-hidden">' +
+            '<img src="' + m.thumbnail_url + '" loading="lazy" onload="this.classList.add(\'loaded\'); this.parentElement.classList.remove(\'skeleton-box\')" alt="' + (m.name || m.id) + '" class="img-fade w-full h-full object-cover" />' +
             '<span class="absolute top-2 right-2 text-xs font-bold uppercase px-1.5 py-0.5 rounded pill-gold">' + m.t + '</span>' +
           '</div>' +
           '<div class="p-2.5 w-full">' +
@@ -526,11 +542,15 @@
       metaEl.textContent = asset.t.toUpperCase() + ' · ' + ((asset.categories || []).join(', ') || 'Uncategorized') +
         (asset.t === 'model' && asset.polycount ? ' · ' + asset.polycount.toLocaleString() + ' tris' : '');
 
+      const previewBox = document.getElementById('preview-box');
+      previewBox.classList.add('skeleton-box');
+      previewImg.classList.add('img-fade');
+      previewImg.classList.remove('loaded', 'hidden');
+      previewEmpty.classList.add('hidden');
       const primaryHighRes = 'https://cdn.polyhaven.com/asset_img/primary/' + encodeURIComponent(asset.id) + '.png?height=760&quality=95';
+      previewImg.onload = () => { previewImg.classList.add('loaded'); previewBox.classList.remove('skeleton-box'); };
       previewImg.onerror = () => { previewImg.onerror = null; previewImg.src = asset.thumbnail_url; };
       previewImg.src = primaryHighRes;
-      previewImg.classList.remove('hidden');
-      previewEmpty.classList.add('hidden');
 
       const galleryShots =
         asset.t === 'model'
@@ -582,10 +602,13 @@
       downloadBtn.disabled = true;
       copyJsonBtn.disabled = true;
       copyCodeBtn.disabled = true;
+      cdnUrlBox.classList.add('skeleton-box');
+      cdnUrlBox.textContent = 'Resolving CDN URL...';
       setToast('Resolving CDN URLs for ' + asset.id + '...');
 
       currentResolved = await resolveAssetUrls(asset, resEl.value);
       resLabel.textContent = currentResolved.resolution;
+      cdnUrlBox.classList.remove('skeleton-box');
       cdnUrlBox.textContent = currentResolved.primary_url || '—';
 
       downloadBtn.disabled = false;
