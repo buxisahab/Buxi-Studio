@@ -1,4 +1,4 @@
-# poly-sc
+# Buxi Stuio
 
 Zero-download Poly Haven 3D Models, PBR Textures, and HDRIs scraper & direct-CDN loader.
 
