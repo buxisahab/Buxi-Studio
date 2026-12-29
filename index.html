@@ -281,6 +281,8 @@
       #category { max-width: 260px !important; }
       #count-label, #browser-pane > div:first-child span { font-size: 24px !important; }
       #browser-pane > div:first-child { padding: 14px 20px !important; }
+      #category-chips { padding: 12px 18px !important; gap: 10px !important; }
+      #category-chips button { font-size: 22px !important; padding: 10px 18px !important; border-radius: 14px !important; }
       #model-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         gap: 22px !important;
@@ -370,6 +372,7 @@
         <span id="count-label" class="tabular-nums font-semibold">2,488 assets</span>
         <span>Tap any asset to download</span>
       </div>
+      <div id="category-chips" class="no-scrollbar flex items-center gap-1.5 px-3 py-2 border-b border-[rgba(180,130,35,0.12)] overflow-x-auto whitespace-nowrap shrink-0"></div>
       <div id="model-grid" class="flex-1 min-h-0 overflow-y-auto p-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 content-start"></div>
     </section>
 
@@ -498,21 +501,61 @@
     document.getElementById('close-sheet-btn').addEventListener('click', closeMobileSheet);
     sheetBackdrop.addEventListener('click', closeMobileSheet);
 
+    const catChipsEl = document.getElementById('category-chips');
+
     function populateCategories() {
       const prev = categoryEl.value;
-      categoryEl.innerHTML = '<option value="">All categories</option>';
-      const cats = new Set();
+      const counts = new Map();
       allAssets.forEach((m) => {
         if (activeType !== 'all' && m.t !== activeType) return;
-        (m.categories || []).forEach((c) => cats.add(c));
+        (m.categories || []).forEach((c) => {
+          if (c.startsWith('collection:')) return;
+          counts.set(c, (counts.get(c) || 0) + 1);
+        });
       });
-      [...cats].sort().forEach((c) => {
+
+      const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+
+      categoryEl.innerHTML = '<option value="">All ' + (activeType === 'all' ? 'categories' : activeType + ' categories') + '</option>';
+      sorted.forEach(([c, cnt]) => {
         const opt = document.createElement('option');
         opt.value = c;
-        opt.textContent = c;
+        opt.textContent = c + ' (' + cnt + ')';
         categoryEl.appendChild(opt);
       });
-      if ([...cats].includes(prev)) categoryEl.value = prev;
+
+      if (counts.has(prev)) {
+        categoryEl.value = prev;
+      } else {
+        categoryEl.value = '';
+      }
+      renderCategoryChips(sorted);
+    }
+
+    function renderCategoryChips(sortedCats) {
+      if (!catChipsEl) return;
+      const activeCat = categoryEl.value;
+      catChipsEl.innerHTML = '';
+
+      const makeChip = (val, label) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isOn = activeCat === val;
+        btn.className = 'shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ' + (isOn ? 'gold-btn' : 'glass-sub hover:opacity-90');
+        btn.textContent = label;
+        btn.addEventListener('click', () => {
+          categoryEl.value = val;
+          renderCategoryChips(sortedCats);
+          renderGrid();
+        });
+        return btn;
+      };
+
+      const allLabel = activeType === 'all' ? 'All' : 'All ' + activeType + 's';
+      catChipsEl.appendChild(makeChip('', allLabel));
+      sortedCats.slice(0, 24).forEach(([c, cnt]) => {
+        catChipsEl.appendChild(makeChip(c, c + ' (' + cnt + ')'));
+      });
     }
 
     function updateFormatOptions(assetType) {
@@ -826,6 +869,7 @@
 
     function setTypeFilter(type) {
       activeType = type;
+      categoryEl.value = '';
       document.querySelectorAll('#type-tabs .type-tab').forEach((b) => {
         b.className = b.dataset.type === type
           ? 'type-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors gold-btn'
@@ -848,7 +892,7 @@
     });
 
     searchEl.addEventListener('input', renderGrid);
-    categoryEl.addEventListener('change', renderGrid);
+    categoryEl.addEventListener('change', () => { populateCategories(); renderGrid(); });
     resEl.addEventListener('change', () => {
       if (currentAsset) selectAsset(currentAsset);
     });
