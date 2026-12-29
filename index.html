@@ -90,17 +90,65 @@
       opacity: 1;
     }
 
-    /* Desktop Split vs Mobile App Sheet */
+    /* Full-width Grid + Click-to-Open Modal (Desktop) / Bottom Sheet (Mobile) */
     .workspace {
       flex: 1;
-      display: grid;
-      grid-template-columns: 1fr 390px;
+      display: flex;
+      flex-direction: column;
       min-height: 0;
       overflow: hidden;
     }
     .mobile-bottom-nav { display: none; }
-    .sheet-backdrop { display: none; }
-    .mobile-sheet-bar { display: none; }
+    .sheet-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(31, 25, 16, 0.38);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 40;
+    }
+    .sheet-backdrop.open { display: block; }
+    .mobile-sheet-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      border-bottom: 1px solid rgba(180, 130, 35, 0.16);
+    }
+
+    @media (min-width: 901px) and (pointer: fine) {
+      #model-grid {
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)) !important;
+      }
+      #inspector-pane {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -48%) scale(0.96);
+        opacity: 0;
+        pointer-events: none;
+        width: min(860px, 92vw);
+        max-height: 88vh;
+        height: auto !important;
+        z-index: 50;
+        border-radius: 22px;
+        border: 1px solid rgba(180, 130, 35, 0.28);
+        box-shadow: 0 24px 64px rgba(90, 60, 10, 0.25);
+        transition: opacity 0.2s ease, transform 0.2s ease;
+      }
+      #inspector-pane.sheet-open {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translate(-50%, -50%) scale(1);
+      }
+      #inspector-pane .inspector-body {
+        display: grid;
+        grid-template-columns: 1.25fr 1fr;
+        gap: 20px;
+        align-items: start;
+      }
+    }
 
     @media (max-width: 900px), (pointer: coarse) {
       .desktop-tabs { display: none !important; }
@@ -317,7 +365,7 @@
   <!-- Main Workspace -->
   <main class="workspace">
     <!-- Left Asset Grid -->
-    <section id="browser-pane" class="flex flex-col h-full min-w-0 min-h-0 overflow-hidden border-r border-[rgba(180,130,35,0.16)]">
+    <section id="browser-pane" class="flex flex-col flex-1 h-full min-w-0 min-h-0 overflow-hidden">
       <div class="flex items-center justify-between px-4 py-2 border-b border-[rgba(180,130,35,0.14)] text-xs muted-gold">
         <span id="count-label" class="tabular-nums font-semibold">2,488 assets</span>
         <span>Tap any asset to download</span>
@@ -336,7 +384,7 @@
         <button id="close-sheet-btn" class="px-3 py-1 rounded-lg glass-sub text-xs font-bold">✕ Close</button>
       </div>
 
-      <div class="flex-1 min-h-0 overflow-y-auto p-4 space-y-3.5">
+      <div class="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5"><div class="inspector-body space-y-3.5 md:space-y-0">
         <div class="space-y-2">
           <div id="preview-box" class="relative rounded-xl overflow-hidden glass-sub aspect-video flex items-center justify-center">
             <img id="preview-img" class="w-full h-full object-contain bg-[#f7efe0] hidden" alt="Asset preview" />
@@ -346,6 +394,7 @@
           <div id="preview-gallery" class="flex items-center gap-2 overflow-x-auto no-scrollbar hidden"></div>
         </div>
 
+        <div class="space-y-3.5">
         <div class="space-y-1">
           <h2 id="selected-name" class="text-base font-bold text-[#1f1910]">Select any asset</h2>
           <p id="selected-meta" class="text-xs muted-gold">3D Models, PBR Textures &amp; HDRIs via CDN</p>
@@ -382,6 +431,8 @@
         <div id="status-toast" class="text-xs muted-gold glass-sub rounded-xl px-3 py-2">
           Ready — pick any model, texture, or HDRI
         </div>
+        </div>
+      </div>
       </div>
 
       <footer class="px-4 py-2.5 border-t border-[rgba(180,130,35,0.16)] text-xs muted-gold flex items-center justify-between">
@@ -805,6 +856,7 @@
     populateCategories();
     renderGrid();
     if (allAssets.length > 0) selectAsset(allAssets[0]);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMobileSheet(); });
   </script>
 </body>
 </html>
