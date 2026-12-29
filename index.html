@@ -3,515 +3,125 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Buxi Studio — 3D, Texture &amp; HDRI Engine</title>
-  <style>
-    :root {
-      --bg: #05070c;
-      --surface: #0b1019;
-      --surface-2: #111827;
-      --surface-3: #1a2335;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-glow: rgba(0, 240, 255, 0.45);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --cyan: #00f0ff;
-      --violet: #a855f7;
-      --pink: #ec4899;
-      --amber: #fbbf24;
-      --radius: 12px;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* Top Neon Accent Line */
-    .top-glow-line {
-      height: 2px;
-      width: 100%;
-      background: linear-gradient(90deg, var(--cyan), var(--violet), var(--pink), var(--cyan));
-      background-size: 200% 100%;
-      animation: shimmer 6s linear infinite;
-      flex-shrink: 0;
-    }
-    @keyframes shimmer {
-      0% { background-position: 0% 50%; }
-      100% { background-position: 200% 50%; }
-    }
-
-    /* Header */
-    header {
-      background: rgba(11, 16, 25, 0.88);
-      backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      z-index: 10;
-    }
-    .header-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-    }
-    .brand-logo {
-      width: 24px;
-      height: 24px;
-      border-radius: 7px;
-      background: linear-gradient(135deg, var(--cyan), var(--violet));
-      display: grid;
-      place-items: center;
-      font-weight: 900;
-      font-size: 13px;
-      color: #05070c;
-      box-shadow: 0 0 14px rgba(0, 240, 255, 0.4);
-    }
-    .brand h1 {
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      background: linear-gradient(90deg, #ffffff 0%, #a5f3fc 50%, #e9d5ff 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .pill-badge {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(0, 240, 255, 0.1);
-      color: var(--cyan);
-      border: 1px solid rgba(0, 240, 255, 0.28);
-    }
-    .type-tabs {
-      display: flex;
-      gap: 4px;
-      background: rgba(5, 7, 12, 0.8);
-      padding: 3px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-    }
-    .type-tab {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 5px 10px;
-      border-radius: 7px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.18s;
-    }
-    .type-tab:hover { color: var(--text); }
-    .type-tab.active {
-      background: linear-gradient(135deg, rgba(0, 240, 255, 0.18), rgba(168, 85, 247, 0.22));
-      color: #fff;
-      border: 1px solid rgba(0, 240, 255, 0.35);
-      box-shadow: 0 0 12px rgba(0, 240, 255, 0.15);
-    }
-    .filter-bar {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    .search-wrap {
-      position: relative;
-      flex: 1;
-      min-width: 170px;
-    }
-    .search-wrap input {
-      width: 100%;
-      padding-left: 30px;
-      background: rgba(5, 7, 12, 0.7);
-    }
-    .search-icon {
-      position: absolute;
-      left: 10px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--cyan);
-      font-size: 13px;
-      pointer-events: none;
-    }
-
-    input, select, button {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 12px;
-      outline: none;
-      font-family: inherit;
-    }
-    input:focus, select:focus {
-      border-color: var(--cyan);
-      box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.16);
-    }
-    button {
-      cursor: pointer;
-      font-weight: 600;
-      transition: all 0.16s ease;
-    }
-    button:hover:not(:disabled) {
-      background: var(--surface-3);
-      border-color: rgba(255, 255, 255, 0.22);
-    }
-    button:disabled { opacity: 0.4; cursor: not-allowed; }
-    button.primary {
-      background: linear-gradient(135deg, #06b6d4, #7c3aed);
-      border: 1px solid rgba(0, 240, 255, 0.45);
-      color: #fff;
-      box-shadow: 0 2px 14px rgba(124, 58, 237, 0.35);
-    }
-    button.primary:hover:not(:disabled) {
-      background: linear-gradient(135deg, #0891b2, #6d28d9);
-      box-shadow: 0 4px 18px rgba(0, 240, 255, 0.4);
-      transform: translateY(-1px);
-    }
-
-    /* Main Split Layout */
-    main {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 380px 1fr;
-      min-height: 0;
-    }
-    .sidebar {
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-      background: var(--surface);
-    }
-    .stats {
-      padding: 7px 14px;
-      font-size: 11px;
-      color: var(--muted);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: rgba(5, 7, 12, 0.55);
-    }
-    .grid {
-      flex: 1;
-      overflow-y: auto;
-      padding: 10px;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
-      grid-auto-rows: max-content;
-      gap: 10px;
-      align-content: start;
-    }
-    .grid::-webkit-scrollbar { width: 6px; }
-    .grid::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 99px; }
-
-    .card {
-      position: relative;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      cursor: pointer;
-      min-height: 160px;
-      display: flex;
-      flex-direction: column;
-      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
-    }
-    .card:hover {
-      border-color: rgba(0, 240, 255, 0.35);
-      transform: translateY(-2px);
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
-    }
-    .card:hover img { transform: scale(1.04); }
-    .card.active {
-      border-color: var(--cyan);
-      box-shadow: 0 0 0 1px var(--cyan), 0 8px 24px rgba(0, 240, 255, 0.22);
-    }
-    .card-img-wrap {
-      width: 100%;
-      height: 106px;
-      overflow: hidden;
-      background: #070a10;
-      flex-shrink: 0;
-    }
-    .card img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: transform 0.25s ease;
-    }
-    .card-type {
-      position: absolute;
-      top: 7px;
-      right: 7px;
-      font-size: 9px;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      padding: 2px 6px;
-      border-radius: 5px;
-      background: rgba(5, 7, 12, 0.82);
-      backdrop-filter: blur(8px);
-      border: 1px solid var(--border);
-      z-index: 2;
-    }
-    .card-type.model { color: var(--cyan); }
-    .card-type.texture { color: #d8b4fe; }
-    .card-type.hdri { color: var(--amber); }
-    .card-body {
-      padding: 8px 9px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .card-title {
-      font-size: 12px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .card-meta {
-      font-size: 10.5px;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Viewer Pane */
-    .viewer-pane {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-      background:
-        radial-gradient(circle at 50% 35%, rgba(0, 240, 255, 0.08) 0%, transparent 55%),
-        radial-gradient(circle at 80% 75%, rgba(168, 85, 247, 0.08) 0%, transparent 50%),
-        #06090f;
-    }
-    #canvas-wrap {
-      flex: 1;
-      position: relative;
-      min-height: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    canvas { display: block; width: 100%; height: 100%; }
-
-    .overlay-top {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      right: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      pointer-events: none;
-      gap: 10px;
-      z-index: 3;
-    }
-    .info-pill {
-      pointer-events: auto;
-      background: rgba(11, 16, 25, 0.82);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(0, 240, 255, 0.2);
-      border-radius: var(--radius);
-      padding: 8px 13px;
-      max-width: 380px;
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
-    }
-    .info-pill h2 { font-size: 13.5px; font-weight: 700; margin-bottom: 2px; }
-    .info-pill p { font-size: 11px; color: var(--muted); }
-    .overlay-top button {
-      pointer-events: auto;
-      background: rgba(11, 16, 25, 0.82);
-      backdrop-filter: blur(12px);
-    }
-
-    .fallback-preview {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      padding: 16px;
-      max-width: 520px;
-      width: 90%;
-      text-align: center;
-    }
-    .fallback-preview img {
-      max-width: 240px;
-      max-height: 140px;
-      object-fit: cover;
-      border-radius: 10px;
-      border: 1px solid rgba(0, 240, 255, 0.3);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
-    }
-    .url-box {
-      width: 100%;
-      background: rgba(11, 16, 25, 0.9);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 10.5px;
-      color: var(--cyan);
-      word-break: break-all;
-      text-align: left;
-    }
-
-    .status-toast {
-      position: absolute;
-      bottom: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(11, 16, 25, 0.92);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(0, 240, 255, 0.25);
-      padding: 5px 14px;
-      border-radius: 999px;
-      font-size: 11px;
-      color: var(--text);
-      pointer-events: none;
-      z-index: 3;
-      white-space: nowrap;
-      max-width: 92%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Action Dock */
-    .action-dock {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 9px 12px;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      flex-wrap: wrap;
-    }
-    .action-dock select { flex: 1; min-width: 140px; }
-    .footer-credit {
-      padding: 5px 14px;
-      font-size: 10.5px;
-      color: var(--muted);
-      background: var(--bg);
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-    }
-    .footer-credit a { color: var(--cyan); text-decoration: none; }
-
-    @media (max-width: 850px) {
-      main {
-        display: flex;
-        flex-direction: column-reverse;
-      }
-      .viewer-pane {
-        height: 290px;
-        flex-shrink: 0;
-        border-bottom: 1px solid var(--border);
-      }
-      .sidebar {
-        flex: 1;
-        min-height: 0;
-        border-right: none;
-      }
-      .footer-credit { display: none; }
-    }
-  </style>
+  <title>Buxi Studio — 3D, Texture &amp; HDRI CDN Scraper</title>
+  <meta name="description" content="Buxi Studio: Browse, stream, and download 2,488+ CC0 3D models, PBR textures, and HDRIs directly from CDN." />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
 </head>
-<body>
-  <div class="top-glow-line"></div>
-  <header>
-    <div class="header-top">
-      <div class="brand">
-        <div class="brand-logo">B</div>
-        <h1>Buxi Studio</h1>
-        <span class="pill-badge">CC0 · CDN ENGINE</span>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-20 bg-[var(--card)] border-b border-[var(--border)] px-4 py-3 space-y-2.5">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-sm select-none">B</div>
+        <h1 class="text-base font-semibold tracking-tight text-[var(--foreground)]">Buxi Studio</h1>
+        <span class="text-xs px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--muted-foreground)] font-medium">CC0 CDN</span>
       </div>
-      <div class="type-tabs" id="type-tabs">
-        <button class="type-tab active" data-type="all">All (2,488)</button>
-        <button class="type-tab" data-type="model">Models (522)</button>
-        <button class="type-tab" data-type="texture">Textures (878)</button>
-        <button class="type-tab" data-type="hdri">HDRIs (1,088)</button>
-      </div>
+
+      <nav id="type-tabs" class="flex items-center gap-1 overflow-x-auto whitespace-nowrap max-w-full pb-0.5">
+        <button data-type="all" class="type-tab px-2.5 py-1 rounded-md text-xs font-medium transition-colors bg-[var(--primary)] text-[var(--primary-foreground)]">All (2,488)</button>
+        <button data-type="model" class="type-tab px-2.5 py-1 rounded-md text-xs font-medium transition-colors bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Models (522)</button>
+        <button data-type="texture" class="type-tab px-2.5 py-1 rounded-md text-xs font-medium transition-colors bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Textures (878)</button>
+        <button data-type="hdri" class="type-tab px-2.5 py-1 rounded-md text-xs font-medium transition-colors bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">HDRIs (1,088)</button>
+      </nav>
     </div>
-    <div class="filter-bar">
-      <div class="search-wrap">
-        <span class="search-icon">⌕</span>
-        <input id="search" type="search" placeholder="Search 2,488 assets (chair, rock, brick, sunset)..." />
+
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="relative flex-1 min-w-[180px]">
+        <input id="search" type="search" placeholder="Search 2,488 assets (chair, rock, brick, sunset)..."
+          class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] px-3 py-1.5 text-xs text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:border-[var(--primary)]" />
       </div>
-      <select id="category">
-        <option value="">All categories</option>
-      </select>
-      <select id="resolution">
-        <option value="1k">1K</option>
-        <option value="2k" selected>2K</option>
-        <option value="4k">4K</option>
-        <option value="8k">8K</option>
-      </select>
+      <button id="toggle-filters" class="sm:hidden px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-xs font-medium text-[var(--foreground)]">
+        Filters
+      </button>
+      <div id="filter-controls" class="hidden sm:flex items-center gap-2 w-full sm:w-auto">
+        <select id="category" class="flex-1 sm:flex-none rounded-lg bg-[var(--background)] border border-[var(--border)] px-2.5 py-1.5 text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+          <option value="">All categories</option>
+        </select>
+        <select id="resolution" class="rounded-lg bg-[var(--background)] border border-[var(--border)] px-2.5 py-1.5 text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+          <option value="1k">1K</option>
+          <option value="2k" selected>2K</option>
+          <option value="4k">4K</option>
+          <option value="8k">8K</option>
+        </select>
+      </div>
     </div>
   </header>
 
-  <main>
-    <section class="sidebar">
-      <div class="stats">
-        <span id="count-label">2,488 assets</span>
-        <span>Buxi Studio · Popularity</span>
+  <!-- Main Workspace -->
+  <main class="flex-1 grid grid-cols-1 md:grid-cols-12 min-h-0">
+    <!-- Asset Browser (Master) -->
+    <section id="browser-pane" class="md:col-span-7 lg:col-span-8 flex flex-col min-h-0 border-r border-[var(--border)]">
+      <div class="flex items-center justify-between px-4 py-2 border-b border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+        <span id="count-label" class="tabular-nums font-medium">2,488 assets</span>
+        <span>Sorted by popularity</span>
       </div>
-      <div id="model-grid" class="grid"></div>
+      <div id="model-grid" class="flex-1 overflow-y-auto p-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 content-start"></div>
     </section>
 
-    <section class="viewer-pane">
-      <div id="canvas-wrap">
-        <div class="overlay-top">
-          <div class="info-pill">
-            <h2 id="selected-name">Select any asset</h2>
-            <p id="selected-meta">Buxi Studio — Models, Textures &amp; HDRIs via CDN.</p>
+    <!-- Inspector & Download Studio (Detail) -->
+    <aside id="inspector-pane" class="hidden md:flex md:col-span-5 lg:col-span-4 flex-col min-h-0 bg-[var(--card)]">
+      <div class="md:hidden flex items-center justify-between px-4 py-2.5 border-b border-[var(--border)]">
+        <button id="back-btn" class="text-xs font-medium text-[var(--primary)] hover:underline">&larr; Back to assets</button>
+        <span class="text-xs text-[var(--muted-foreground)]">Inspector</span>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 space-y-4">
+        <!-- Preview Image -->
+        <div class="relative rounded-xl overflow-hidden bg-[var(--background)] border border-[var(--border)] aspect-video flex items-center justify-center">
+          <img id="preview-img" class="w-full h-full object-cover hidden" alt="Asset preview" />
+          <div id="preview-empty" class="text-xs text-[var(--muted-foreground)] p-4 text-center">Select an asset to inspect &amp; download</div>
+          <span id="preview-type-badge" class="hidden absolute top-2.5 right-2.5 text-xs font-semibold uppercase px-2 py-0.5 rounded-md bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]"></span>
+        </div>
+
+        <!-- Title & Metadata -->
+        <div class="space-y-1.5">
+          <h2 id="selected-name" class="text-base font-semibold text-[var(--foreground)]">Select any asset</h2>
+          <p id="selected-meta" class="text-xs text-[var(--muted-foreground)]">3D Models, PBR Textures &amp; HDRIs via CDN</p>
+          <div id="selected-tags" class="flex flex-wrap gap-1.5 pt-1"></div>
+        </div>
+
+        <!-- Direct CDN URL -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-[var(--muted-foreground)]">Direct CDN URL</span>
+            <span id="res-label" class="text-xs font-mono text-[var(--muted-foreground)]">2k</span>
           </div>
-          <button id="reset-cam">Reset Cam</button>
+          <div id="cdn-url-box" class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2.5 font-mono text-xs text-[var(--foreground)] break-all select-all">
+            —
+          </div>
         </div>
-        <div id="fallback-preview" class="fallback-preview">
-          <img id="fallback-img" alt="Preview" />
-          <div class="url-box" id="fallback-url"></div>
+
+        <!-- Download & Export Controls -->
+        <div class="space-y-2.5 pt-1">
+          <label class="block text-xs font-medium text-[var(--muted-foreground)]" for="dl-format">Export / Download Format</label>
+          <div class="flex gap-2">
+            <select id="dl-format" class="flex-1 rounded-lg bg-[var(--background)] border border-[var(--border)] px-2.5 py-2 text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]"></select>
+            <button id="download-btn" disabled class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 disabled:opacity-40 transition-opacity">
+              Download
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="copy-manifest" disabled class="px-3 py-2 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-xs font-medium text-[var(--foreground)] hover:opacity-90 disabled:opacity-40">
+              Copy CDN JSON
+            </button>
+            <button id="copy-code" disabled class="px-3 py-2 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-xs font-medium text-[var(--foreground)] hover:opacity-90 disabled:opacity-40">
+              Copy Game Code
+            </button>
+          </div>
         </div>
-        <div id="status-toast" class="status-toast">Buxi Studio ready — pick any asset</div>
+
+        <div id="status-toast" class="text-xs text-[var(--muted-foreground)] bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2">
+          Ready — pick any model, texture, or HDRI
+        </div>
       </div>
 
-      <div class="action-dock">
-        <select id="dl-format"></select>
-        <button id="download-btn" class="primary" disabled>Download</button>
-        <button id="copy-manifest" disabled>Copy JSON</button>
-        <button id="copy-code" disabled>Copy Code</button>
-      </div>
-
-      <div class="footer-credit">
-        <span>Buxi Studio · Powered by <a href="https://polyhaven.com/" target="_blank" rel="noopener">Poly Haven</a> (CC0)</span>
-        <span>Drag to orbit · Scroll to zoom</span>
-      </div>
-    </section>
+      <footer class="px-4 py-2.5 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)] flex items-center justify-between">
+        <span>Buxi Studio</span>
+        <span>Powered by <a href="https://polyhaven.com/" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline">Poly Haven</a> (CC0)</span>
+      </footer>
+    </aside>
   </main>
 
   <script>
@@ -527,22 +137,44 @@
     const toastEl = document.getElementById('status-toast');
     const nameEl = document.getElementById('selected-name');
     const metaEl = document.getElementById('selected-meta');
+    const tagsEl = document.getElementById('selected-tags');
+    const previewImg = document.getElementById('preview-img');
+    const previewEmpty = document.getElementById('preview-empty');
+    const previewBadge = document.getElementById('preview-type-badge');
+    const cdnUrlBox = document.getElementById('cdn-url-box');
+    const resLabel = document.getElementById('res-label');
     const downloadBtn = document.getElementById('download-btn');
     const copyJsonBtn = document.getElementById('copy-manifest');
     const copyCodeBtn = document.getElementById('copy-code');
-    const fallbackEl = document.getElementById('fallback-preview');
-    const fallbackImg = document.getElementById('fallback-img');
-    const fallbackUrl = document.getElementById('fallback-url');
+    const browserPane = document.getElementById('browser-pane');
+    const inspectorPane = document.getElementById('inspector-pane');
 
     let allAssets = EMBEDDED_CATALOG;
     let activeType = 'all';
     let currentAsset = null;
     let currentResolved = null;
-    let threeCtx = null;
 
     function setToast(msg) {
       toastEl.textContent = msg;
-      toastEl.style.display = msg ? 'block' : 'none';
+    }
+
+    document.getElementById('toggle-filters').addEventListener('click', () => {
+      document.getElementById('filter-controls').classList.toggle('hidden');
+      document.getElementById('filter-controls').classList.toggle('flex');
+    });
+
+    document.getElementById('back-btn').addEventListener('click', () => {
+      inspectorPane.classList.add('hidden');
+      inspectorPane.classList.remove('flex');
+      browserPane.classList.remove('hidden');
+    });
+
+    function showInspectorMobile() {
+      if (window.innerWidth < 768) {
+        browserPane.classList.add('hidden');
+        inspectorPane.classList.remove('hidden');
+        inspectorPane.classList.add('flex');
+      }
     }
 
     function populateCategories() {
@@ -573,7 +205,6 @@
           : assetType === 'texture'
           ? [
               ['gltf-cdn', '.gltf (CDN-linked PBR)'],
-              ['glb', '.glb (Material Sphere)'],
               ['blend', '.blend (Blender)'],
               ['mtlx', '.mtlx (MaterialX)'],
               ['diff', 'Diffuse (.jpg)'],
@@ -582,8 +213,7 @@
             ]
           : [
               ['gltf-cdn', '.gltf (CDN-linked)'],
-              ['glb', '.glb (Single Binary)'],
-              ['fbx', '.fbx (Direct)'],
+              ['fbx', '.fbx (Direct CDN)'],
               ['blend', '.blend (Blender)'],
               ['usd', '.usd (USD)'],
             ];
@@ -614,90 +244,34 @@
       gridEl.innerHTML = '';
 
       for (const m of filtered.slice(0, 120)) {
-        const card = document.createElement('div');
-        card.className = 'card' + (currentAsset && currentAsset.id === m.id ? ' active' : '');
+        const isActive = currentAsset && currentAsset.id === m.id;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className =
+          'text-left rounded-xl overflow-hidden bg-[var(--card)] border transition-all flex flex-col hover:-translate-y-0.5 ' +
+          (isActive ? 'border-[var(--primary)] ring-1 ring-[var(--primary)]' : 'border-[var(--border)] hover:border-[var(--muted-foreground)]');
+
         const subMeta = m.t === 'model'
           ? (m.polycount || 0).toLocaleString() + ' tris'
           : (m.categories || []).slice(0, 2).join(', ') || m.t;
+
         card.innerHTML =
-          '<span class="card-type ' + m.t + '">' + m.t + '</span>' +
-          '<div class="card-img-wrap"><img src="' + m.thumbnail_url + '" loading="lazy" alt="' + (m.name || m.id) + '" /></div>' +
-          '<div class="card-body">' +
-          '<div class="card-title">' + (m.name || m.id) + '</div>' +
-          '<div class="card-meta">' + subMeta + '</div>' +
+          '<div class="relative w-full h-28 bg-[var(--background)] overflow-hidden">' +
+            '<img src="' + m.thumbnail_url + '" loading="lazy" alt="' + (m.name || m.id) + '" class="w-full h-full object-cover" />' +
+            '<span class="absolute top-2 right-2 text-xs font-medium uppercase px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">' + m.t + '</span>' +
+          '</div>' +
+          '<div class="p-2.5 w-full">' +
+            '<div class="text-xs font-semibold text-[var(--foreground)] truncate">' + (m.name || m.id) + '</div>' +
+            '<div class="text-xs text-[var(--muted-foreground)] truncate mt-0.5">' + subMeta + '</div>' +
           '</div>';
-        card.addEventListener('click', () => selectAsset(m));
+
+        card.addEventListener('click', () => {
+          selectAsset(m);
+          showInspectorMobile();
+        });
         gridEl.appendChild(card);
       }
     }
-
-    async function initThree() {
-      if (threeCtx) return threeCtx;
-      const THREE = await import('https://esm.sh/three@0.170.0');
-      const { OrbitControls } = await import('https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js');
-      const { GLTFLoader } = await import('https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js');
-
-      const wrap = document.getElementById('canvas-wrap');
-      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.15;
-      wrap.appendChild(renderer.domElement);
-
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(45, 1, 0.01, 500);
-      camera.position.set(1.8, 1.3, 2.2);
-
-      const controls = new OrbitControls(camera, renderer.domElement);
-      controls.enableDamping = true;
-
-      scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.3));
-      const keyLight = new THREE.DirectionalLight(0xffffff, 2.3);
-      keyLight.position.set(4, 6, 4);
-      scene.add(keyLight);
-      const rimLight = new THREE.DirectionalLight(0x00f0ff, 0.9);
-      rimLight.position.set(-4, 2, -3);
-      scene.add(rimLight);
-      scene.add(new THREE.GridHelper(6, 12, 0x1e3a5f, 0x111827));
-
-      function resize() {
-        const w = wrap.clientWidth;
-        const h = wrap.clientHeight;
-        if (!w || !h) return;
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-        renderer.setSize(w, h);
-      }
-      window.addEventListener('resize', resize);
-      resize();
-
-      (function animate() {
-        requestAnimationFrame(animate);
-        controls.update();
-        renderer.render(scene, camera);
-      })();
-
-      threeCtx = { THREE, GLTFLoader, scene, camera, controls, activeGroup: null };
-      return threeCtx;
-    }
-
-    function fitCamera(ctx, obj) {
-      const box = new ctx.THREE.Box3().setFromObject(obj);
-      const size = box.getSize(new ctx.THREE.Vector3());
-      const center = box.getCenter(new ctx.THREE.Vector3());
-      obj.position.x -= center.x;
-      obj.position.z -= center.z;
-      obj.position.y -= box.min.y;
-      const maxDim = Math.max(size.x, size.y, size.z, 0.1);
-      const dist = maxDim * 1.9;
-      ctx.camera.position.set(dist * 0.8, dist * 0.6, dist);
-      ctx.controls.target.set(0, size.y * 0.45, 0);
-      ctx.controls.update();
-    }
-
-    document.getElementById('reset-cam').addEventListener('click', () => {
-      if (threeCtx && threeCtx.activeGroup) fitCamera(threeCtx, threeCtx.activeGroup);
-    });
 
     async function resolveAssetUrls(asset, wantedRes) {
       const r = wantedRes || '2k';
@@ -794,53 +368,38 @@
       currentAsset = asset;
       updateFormatOptions(asset.t);
       renderGrid();
+
       nameEl.textContent = asset.name || asset.id;
-      metaEl.textContent = asset.t.toUpperCase() + ' · ' + (asset.categories || []).join(', ');
-      setToast('Resolving CDN URLs for ' + asset.id + '...');
+      metaEl.textContent = asset.t.toUpperCase() + ' · ' + ((asset.categories || []).join(', ') || 'Uncategorized') +
+        (asset.t === 'model' && asset.polycount ? ' · ' + asset.polycount.toLocaleString() + ' tris' : '');
+
+      previewImg.src = asset.thumbnail_url;
+      previewImg.classList.remove('hidden');
+      previewEmpty.classList.add('hidden');
+      previewBadge.textContent = asset.t;
+      previewBadge.classList.remove('hidden');
+
+      tagsEl.innerHTML = '';
+      (asset.tags || []).slice(0, 6).forEach((t) => {
+        const span = document.createElement('span');
+        span.className = 'text-xs px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--muted-foreground)]';
+        span.textContent = t;
+        tagsEl.appendChild(span);
+      });
+
       downloadBtn.disabled = true;
       copyJsonBtn.disabled = true;
       copyCodeBtn.disabled = true;
+      setToast('Resolving CDN URLs for ' + asset.id + '...');
 
       currentResolved = await resolveAssetUrls(asset, resEl.value);
+      resLabel.textContent = currentResolved.resolution;
+      cdnUrlBox.textContent = currentResolved.primary_url || '—';
+
       downloadBtn.disabled = false;
       copyJsonBtn.disabled = false;
       copyCodeBtn.disabled = false;
-
-      if (asset.t === 'hdri') {
-        fallbackEl.style.display = 'flex';
-        fallbackImg.src = (currentResolved.formats.jpg && currentResolved.formats.jpg.url) || asset.thumbnail_url;
-        fallbackUrl.textContent = currentResolved.primary_url;
-        setToast('HDRI ready (' + currentResolved.resolution + ') — Download .hdr / .exr');
-        return;
-      }
-
-      try {
-        const ctx = await initThree();
-        fallbackEl.style.display = 'none';
-        setToast('Streaming ' + asset.id + ' (' + currentResolved.resolution + ')...');
-
-        const baseDir = currentResolved.gltf_url.substring(0, currentResolved.gltf_url.lastIndexOf('/') + 1);
-        const manager = new ctx.THREE.LoadingManager();
-        manager.setURLModifier((url) => {
-          const rel = url.startsWith(baseDir) ? url.slice(baseDir.length) : url;
-          return (currentResolved.include && currentResolved.include[rel]) || url;
-        });
-
-        const loader = new ctx.GLTFLoader(manager);
-        loader.setCrossOrigin('anonymous');
-        const gltf = await loader.loadAsync(currentResolved.gltf_url);
-
-        if (ctx.activeGroup) ctx.scene.remove(ctx.activeGroup);
-        ctx.activeGroup = gltf.scene;
-        ctx.scene.add(ctx.activeGroup);
-        fitCamera(ctx, ctx.activeGroup);
-        setToast('Loaded ' + asset.id + ' (' + currentResolved.resolution + ') via Buxi Studio CDN');
-      } catch (err) {
-        fallbackEl.style.display = 'flex';
-        fallbackImg.src = asset.thumbnail_url;
-        fallbackUrl.textContent = currentResolved.primary_url || '';
-        setToast('CDN ready (' + currentResolved.resolution + ') — Download & Copy work!');
-      }
+      setToast('Ready (' + currentResolved.resolution + ') — Download or Copy JSON / Code');
     }
 
     function triggerDownload(href, filename) {
@@ -858,33 +417,6 @@
       if (!currentResolved) return;
       const fmt = formatEl.value;
       const id = currentResolved.id;
-
-      if (fmt === 'glb') {
-        if (!threeCtx || !threeCtx.activeGroup) {
-          setToast('3D mesh not loaded in viewer — use .gltf or .fbx');
-          return;
-        }
-        setToast('Packing ' + id + '.glb...');
-        try {
-          const { GLTFExporter } = await import('https://esm.sh/three@0.170.0/examples/jsm/exporters/GLTFExporter.js');
-          const exporter = new GLTFExporter();
-          exporter.parse(
-            threeCtx.activeGroup,
-            (result) => {
-              const blob = new Blob([result], { type: 'model/gltf-binary' });
-              const url = URL.createObjectURL(blob);
-              triggerDownload(url, id + '_' + currentResolved.resolution + '.glb');
-              setTimeout(() => URL.revokeObjectURL(url), 2000);
-              setToast('Downloaded ' + id + '.glb!');
-            },
-            (err) => setToast('GLB export failed: ' + err.message),
-            { binary: true }
-          );
-        } catch (err) {
-          setToast('GLB export error: ' + err.message);
-        }
-        return;
-      }
 
       if (fmt === 'gltf-cdn') {
         const filename = id + '_' + currentResolved.resolution + '_cdn.gltf';
@@ -929,8 +461,8 @@
       if (!currentResolved) return;
       const snippet =
         currentResolved.type === 'hdri'
-          ? "// Buxi Studio — Stream HDRI directly from CDN\nimport { RGBELoader } from 'three/addons/loaders/RGBELoader.js';\nconst env = await new RGBELoader().loadAsync('" + currentResolved.primary_url + "');\nscene.environment = env;"
-          : "import { loadPolyHavenModel } from './polyhaven_loader.js';\n\nconst { scene } = await loadPolyHavenModel(" + JSON.stringify(currentResolved, null, 2) + ");\nthreeScene.add(scene);";
+          ? "// Buxi Studio — Stream HDRI directly from CDN\\nimport { RGBELoader } from 'three/addons/loaders/RGBELoader.js';\\nconst env = await new RGBELoader().loadAsync('" + currentResolved.primary_url + "');\\nscene.environment = env;"
+          : "import { loadPolyHavenModel } from './polyhaven_loader.js';\\n\\nconst { scene } = await loadPolyHavenModel(" + JSON.stringify(currentResolved, null, 2) + ");\\nthreeScene.add(scene);";
       await navigator.clipboard.writeText(snippet);
       setToast('Copied Three.js code to clipboard!');
     });
@@ -938,8 +470,10 @@
     document.getElementById('type-tabs').addEventListener('click', (e) => {
       const btn = e.target.closest('.type-tab');
       if (!btn) return;
-      document.querySelectorAll('.type-tab').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
+      document.querySelectorAll('.type-tab').forEach((b) => {
+        b.className = 'type-tab px-2.5 py-1 rounded-md text-xs font-medium transition-colors bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+      });
+      btn.className = 'type-tab px-2.5 py-1 rounded-md text-xs font-medium transition-colors bg-[var(--primary)] text-[var(--primary-foreground)]';
       activeType = btn.dataset.type;
       populateCategories();
       renderGrid();
