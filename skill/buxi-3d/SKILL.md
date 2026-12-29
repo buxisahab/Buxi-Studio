@@ -1,9 +1,9 @@
 ---
-name: polyhaven-assets
+name: buxi-3d
 description: Use whenever a game or 3D project needs 3D models, PBR textures/materials, or HDRI skyboxes/lighting. Search and download CC0 assets from Poly Haven via polyhaven-scraper instead of creating placeholder primitives, convert non-FBX models to FBX for Unity, and wire/update PBR textures and URP materials.
 metadata:
   category: workflow
-  triggers: 3d-model, pbr-texture, hdri, skybox, polyhaven, fbx, material, terrain-layer
+  triggers: buxi-3d, 3d-model, pbr-texture, hdri, skybox, polyhaven, fbx, gltf, glb, unity-urp, threejs, game-assets, cc0, material, terrain-layer
 ---
 
 # Poly Haven Assets (Models, PBR Textures & HDRIs)

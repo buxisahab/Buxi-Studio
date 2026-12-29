@@ -1,6 +1,6 @@
-# Buxi Studio — `polyhaven-assets` Agent Skill & 3D CDN Browser
+# Buxi Studio — `buxi-3d` Agent Skill & 3D CDN Browser
 
-An installable **AI Agent Skill (`polyhaven-assets`)** + **Web Asset Studio (`index.html`)** for searching, streaming, and downloading **2,488+ CC0 3D models, PBR textures, and HDRIs** directly into game engines (**Unity**, **Godot**, **Unreal**, **Three.js / WebGL**).
+An installable **AI Agent Skill (`buxi-3d`)** + **Web Asset Studio (`index.html`)** for searching, streaming, and downloading **2,488+ CC0 3D models, PBR textures, and HDRIs** directly into game engines (**Unity**, **Godot**, **Unreal**, **Three.js / WebGL**).
 
 > Powered by **Sahadat Buxi**.
 
@@ -8,22 +8,22 @@ An installable **AI Agent Skill (`polyhaven-assets`)** + **Web Asset Studio (`in
 
 ## 1. Install the Skill with One Prompt (Any AI Agent)
 
-Copy and paste this prompt into **any AI coding agent** (Antigravity, Claude Code, Cursor, Codex, Windsurf, Copilot, etc.) to automatically install and activate the `polyhaven-assets` skill:
+Copy and paste this prompt into **any AI coding agent** (Antigravity, Claude Code, Cursor, Codex, Windsurf, Copilot, etc.) to automatically install and activate the `buxi-3d` skill:
 
 ```text
-Install the `polyhaven-assets` skill from https://github.com/buxisahab/polyhaven-scraper into my agent's skills directory (located at `skill/polyhaven-assets/` in the repo, including `SKILL.md` and `scripts/`).
+Install the `buxi-3d` skill from https://github.com/buxisahab/polyhaven-scraper into my agent's skills directory (located at `skill/buxi-3d/` in the repo, including `SKILL.md` and `scripts/`).
 
 Clone the repo:
   git clone --depth 1 https://github.com/buxisahab/polyhaven-scraper.git /tmp/polyhaven-scraper
 
-Then save/copy `/tmp/polyhaven-scraper/skill/polyhaven-assets` as my active `polyhaven-assets` skill so whenever I ask for 3D models, PBR textures/materials, or HDRI skyboxes in any game or 3D project, you automatically search, download, convert to FBX (for Unity), and wire materials using this skill instead of creating placeholder primitives.
+Then save/copy `/tmp/polyhaven-scraper/skill/buxi-3d` as my active `buxi-3d` skill so whenever I ask for 3D models, PBR textures/materials, or HDRI skyboxes in any game or 3D project, you automatically search, download, convert to FBX (for Unity), and wire materials using this skill instead of creating placeholder primitives.
 ```
 
 ---
 
-## 2. What the `polyhaven-assets` Skill Does
+## 2. What the `buxi-3d` Skill Does
 
-Defined in [`skill/polyhaven-assets/SKILL.md`](skill/polyhaven-assets/SKILL.md), this skill teaches AI coding agents to:
+Defined in [`skill/buxi-3d/SKILL.md`](skill/buxi-3d/SKILL.md), this skill teaches AI coding agents to:
 
 1. **Search 2,488+ CC0 Assets First** — Never build ugly placeholder boxes when a real photorealistic CC0 model, PBR texture set, or HDRI exists (522 Models, 878 PBR Textures, 1,088 HDRIs).
 2. **Download Locally or Stream via CDN**:
@@ -39,7 +39,7 @@ Defined in [`skill/polyhaven-assets/SKILL.md`](skill/polyhaven-assets/SKILL.md),
 ```text
 polyhaven-scraper/
 ├── skill/
-│   └── polyhaven-assets/
+│   └── buxi-3d/
 │       ├── SKILL.md                  # Agent skill instructions & Unity/Three.js workflows
 │       └── scripts/
 │           ├── polyhaven_scraper.py  # Bundled CLI scraper & downloader
@@ -59,7 +59,7 @@ If you prefer installing manually:
 - **Antigravity / Global Skills**:
   ```bash
   git clone --depth 1 https://github.com/buxisahab/polyhaven-scraper.git /tmp/polyhaven-scraper
-  cp -r /tmp/polyhaven-scraper/skill/polyhaven-assets ~/.gemini/config/skills/polyhaven-assets
+  cp -r /tmp/polyhaven-scraper/skill/buxi-3d ~/.gemini/config/skills/buxi-3d
   ```
 - **Project-Local Tooling**:
   ```bash
@@ -91,3 +91,9 @@ Open `index.html` in any browser (or host on GitHub Pages) to visually browse al
 - **Golden-White Glassmorphism UI** with independent left/right scrolling.
 - Filter by **All**, **Models**, **Textures**, **HDRIs**, category, keyword, and resolution (`1K`–`8K`).
 - One-click **Download** (`.gltf` CDN-linked, `.fbx`, `.blend`, `.usd`, `.hdr`, `.exr`, `.mtlx`, PBR maps), **Copy CDN JSON**, and **Copy Game Code**.
+
+---
+
+## 6. Keywords & Supported Ecosystems
+
+`buxi-3d` · `buxi-studio` · `3d-models` · `pbr-textures` · `hdri-skybox` · `cc0-assets` · `polyhaven` · `unity-urp` · `threejs` · `godot` · `unreal-engine` · `gltf` · `glb` · `fbx` · `blend` · `usd` · `game-development` · `game-assets` · `ai-agent-skill` · `antigravity-skill` · `claude-code-skill` · `cursor-skill` · `codex-skill` · `zero-download-cdn`
