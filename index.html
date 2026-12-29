@@ -625,7 +625,9 @@
     async function selectAsset(asset) {
       currentAsset = asset;
       updateFormatOptions(asset.t);
-      renderGrid();
+      gridEl.querySelectorAll('.active-card').forEach((el) => el.classList.remove('active-card'));
+      const activeBtn = gridEl.querySelector('[data-id="' + CSS.escape(asset.id) + '"]');
+      if (activeBtn) activeBtn.classList.add('active-card');
 
       nameEl.textContent = asset.name || asset.id;
       metaEl.textContent = asset.t.toUpperCase() + ' · ' + ((asset.categories || []).join(', ') || 'Uncategorized') +
