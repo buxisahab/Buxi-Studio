@@ -235,10 +235,13 @@
       </div>
 
       <div class="flex-1 min-h-0 overflow-y-auto p-4 space-y-3.5">
-        <div class="relative rounded-xl overflow-hidden glass-sub aspect-video flex items-center justify-center">
-          <img id="preview-img" class="w-full h-full object-cover hidden" alt="Asset preview" />
-          <div id="preview-empty" class="text-xs muted-gold p-4 text-center">Select an asset to inspect &amp; download</div>
-          <span id="preview-type-badge" class="hidden absolute top-2.5 right-2.5 text-xs font-bold uppercase px-2 py-0.5 rounded-md pill-gold"></span>
+        <div class="space-y-2">
+          <div class="relative rounded-xl overflow-hidden glass-sub aspect-video flex items-center justify-center">
+            <img id="preview-img" class="w-full h-full object-contain bg-[#f7efe0] hidden" alt="Asset preview" />
+            <div id="preview-empty" class="text-xs muted-gold p-4 text-center">Select an asset to inspect &amp; download</div>
+            <span id="preview-type-badge" class="hidden absolute top-2.5 right-2.5 text-xs font-bold uppercase px-2 py-0.5 rounded-md pill-gold"></span>
+          </div>
+          <div id="preview-gallery" class="flex items-center gap-2 overflow-x-auto no-scrollbar hidden"></div>
         </div>
 
         <div class="space-y-1">
@@ -312,6 +315,7 @@
     const previewImg = document.getElementById('preview-img');
     const previewEmpty = document.getElementById('preview-empty');
     const previewBadge = document.getElementById('preview-type-badge');
+    const previewGallery = document.getElementById('preview-gallery');
     const cdnUrlBox = document.getElementById('cdn-url-box');
     const resLabel = document.getElementById('res-label');
     const downloadBtn = document.getElementById('download-btn');
@@ -491,9 +495,48 @@
       metaEl.textContent = asset.t.toUpperCase() + ' · ' + ((asset.categories || []).join(', ') || 'Uncategorized') +
         (asset.t === 'model' && asset.polycount ? ' · ' + asset.polycount.toLocaleString() + ' tris' : '');
 
-      previewImg.src = asset.thumbnail_url;
+      const primaryHighRes = 'https://cdn.polyhaven.com/asset_img/primary/' + encodeURIComponent(asset.id) + '.png?height=760&quality=95';
+      previewImg.onerror = () => { previewImg.onerror = null; previewImg.src = asset.thumbnail_url; };
+      previewImg.src = primaryHighRes;
       previewImg.classList.remove('hidden');
       previewEmpty.classList.add('hidden');
+
+      const galleryShots =
+        asset.t === 'model'
+          ? [
+              ['Render', primaryHighRes],
+              ['Clay', 'https://cdn.polyhaven.com/asset_img/renders/' + encodeURIComponent(asset.id) + '/clay.png?height=400'],
+              ['Front', 'https://cdn.polyhaven.com/asset_img/renders/' + encodeURIComponent(asset.id) + '/orth_front.png?height=400'],
+              ['Side', 'https://cdn.polyhaven.com/asset_img/renders/' + encodeURIComponent(asset.id) + '/orth_side.png?height=400'],
+              ['Top', 'https://cdn.polyhaven.com/asset_img/renders/' + encodeURIComponent(asset.id) + '/orth_top.png?height=400'],
+            ]
+          : asset.t === 'texture'
+          ? [
+              ['Render', primaryHighRes],
+              ['Clay', 'https://cdn.polyhaven.com/asset_img/renders/' + encodeURIComponent(asset.id) + '/clay.png?height=400'],
+            ]
+          : [
+              ['360°', primaryHighRes],
+              ['Scene', 'https://cdn.polyhaven.com/asset_img/renders/' + encodeURIComponent(asset.id) + '/lone_monk.png?height=400'],
+            ];
+
+      previewGallery.innerHTML = '';
+      previewGallery.classList.remove('hidden');
+      galleryShots.forEach(([label, url], idx) => {
+        const thumbBtn = document.createElement('button');
+        thumbBtn.type = 'button';
+        thumbBtn.className = 'shrink-0 rounded-lg overflow-hidden glass-sub p-0.5 flex flex-col items-center ' + (idx === 0 ? 'ring-2 ring-[#b45309]' : '');
+        thumbBtn.innerHTML =
+          '<img src="' + url + '" alt="' + label + '" class="w-14 h-10 object-cover rounded-md" />' +
+          '<span class="text-[10px] font-semibold muted-gold py-0.5">' + label + '</span>';
+        thumbBtn.querySelector('img').onerror = () => { thumbBtn.style.display = 'none'; };
+        thumbBtn.addEventListener('click', () => {
+          previewImg.src = url;
+          previewGallery.querySelectorAll('button').forEach((b) => b.classList.remove('ring-2', 'ring-[#b45309]'));
+          thumbBtn.classList.add('ring-2', 'ring-[#b45309]');
+        });
+        previewGallery.appendChild(thumbBtn);
+      });
       previewBadge.textContent = asset.t;
       previewBadge.classList.remove('hidden');
 
