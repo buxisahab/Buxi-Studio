@@ -67,6 +67,16 @@
       border-color: rgba(180, 130, 35, 0.18) !important;
       color: #292014 !important;
     }
+    #model-grid {
+      grid-auto-rows: max-content;
+    }
+    .asset-card {
+      min-height: 168px;
+    }
+    .asset-card-img {
+      height: 112px;
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body class="golden-glass antialiased m-0 p-0 h-screen overflow-hidden flex flex-col">
@@ -310,7 +320,7 @@
         const card = document.createElement('button');
         card.type = 'button';
         card.className =
-          'text-left rounded-xl overflow-hidden glass-card border transition-all flex flex-col hover:-translate-y-0.5 ' +
+          'asset-card text-left rounded-xl overflow-hidden glass-card border transition-all flex flex-col hover:-translate-y-0.5 ' +
           (isActive ? 'active-card' : '');
 
         const subMeta = m.t === 'model'
@@ -318,7 +328,7 @@
           : (m.categories || []).slice(0, 2).join(', ') || m.t;
 
         card.innerHTML =
-          '<div class="relative w-full h-28 bg-[var(--background)] overflow-hidden">' +
+          '<div class="asset-card-img relative w-full bg-[#f5ebd4] overflow-hidden">' +
             '<img src="' + m.thumbnail_url + '" loading="lazy" alt="' + (m.name || m.id) + '" class="w-full h-full object-cover" />' +
             '<span class="absolute top-2 right-2 text-xs font-medium uppercase px-1.5 py-0.5 rounded pill-gold">' + m.t + '</span>' +
           '</div>' +
