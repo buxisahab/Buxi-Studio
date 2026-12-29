@@ -7,4 +7,4 @@ Zero-download Poly Haven 3D Models, PBR Textures, and HDRIs scraper & direct-CDN
 - **Python CLI (`polyhaven_scraper.py`)**: Scrape manifests or export CDN-linked `.gltf` files without downloading textures locally.
 - **Three.js Loader (`polyhaven_loader.js`)**: Stream Poly Haven models directly in-game via `THREE.LoadingManager.setURLModifier`.
 
-> Powered by [Poly Haven](https://polyhaven.com/) (CC0).
+> Powered by **Sahadat Buxi** · CC0 assets via [Poly Haven](https://polyhaven.com/).
