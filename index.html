@@ -7,10 +7,10 @@
   <meta name="description" content="Buxi Studio: Browse, stream, and download 2,488+ CC0 3D models, PBR textures, and HDRIs directly from CDN." />
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen flex flex-col">
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 h-screen overflow-hidden flex flex-col">
 
   <!-- Header -->
-  <header class="sticky top-0 z-20 bg-[var(--card)] border-b border-[var(--border)] px-4 py-3 space-y-2.5">
+  <header class="shrink-0 z-20 bg-[var(--card)] border-b border-[var(--border)] px-4 py-3 space-y-2.5">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
         <div class="w-7 h-7 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-sm select-none">B</div>
@@ -49,24 +49,24 @@
   </header>
 
   <!-- Main Workspace -->
-  <main class="flex-1 grid grid-cols-1 md:grid-cols-12 min-h-0">
+  <main class="flex-1 grid grid-cols-1 md:grid-cols-12 min-h-0 overflow-hidden">
     <!-- Asset Browser (Master) -->
-    <section id="browser-pane" class="md:col-span-7 lg:col-span-8 flex flex-col min-h-0 border-r border-[var(--border)]">
+    <section id="browser-pane" class="md:col-span-7 lg:col-span-8 flex flex-col h-full min-h-0 overflow-hidden border-r border-[var(--border)]">
       <div class="flex items-center justify-between px-4 py-2 border-b border-[var(--border)] text-xs text-[var(--muted-foreground)]">
         <span id="count-label" class="tabular-nums font-medium">2,488 assets</span>
         <span>Sorted by popularity</span>
       </div>
-      <div id="model-grid" class="flex-1 overflow-y-auto p-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 content-start"></div>
+      <div id="model-grid" class="flex-1 min-h-0 overflow-y-auto p-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 content-start"></div>
     </section>
 
     <!-- Inspector & Download Studio (Detail) -->
-    <aside id="inspector-pane" class="hidden md:flex md:col-span-5 lg:col-span-4 flex-col min-h-0 bg-[var(--card)]">
+    <aside id="inspector-pane" class="hidden md:flex md:col-span-5 lg:col-span-4 flex-col h-full min-h-0 overflow-hidden bg-[var(--card)]">
       <div class="md:hidden flex items-center justify-between px-4 py-2.5 border-b border-[var(--border)]">
         <button id="back-btn" class="text-xs font-medium text-[var(--primary)] hover:underline">&larr; Back to assets</button>
         <span class="text-xs text-[var(--muted-foreground)]">Inspector</span>
       </div>
 
-      <div class="flex-1 overflow-y-auto p-4 space-y-4">
+      <div class="flex-1 min-h-0 overflow-y-auto p-4 space-y-4">
         <!-- Preview Image -->
         <div class="relative rounded-xl overflow-hidden bg-[var(--background)] border border-[var(--border)] aspect-video flex items-center justify-center">
           <img id="preview-img" class="w-full h-full object-cover hidden" alt="Asset preview" />
