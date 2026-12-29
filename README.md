@@ -1,4 +1,4 @@
-# Buxi Stuio
+# Buxi Studio
 
 Zero-download Poly Haven 3D Models, PBR Textures, and HDRIs scraper & direct-CDN loader.
 

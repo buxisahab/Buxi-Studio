@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Buxi Stuio — 3D, Texture &amp; HDRI Engine</title>
+  <title>Buxi Studio — 3D, Texture &amp; HDRI Engine</title>
   <style>
     :root {
       --bg: #05070c;
@@ -448,7 +448,7 @@
     <div class="header-top">
       <div class="brand">
         <div class="brand-logo">B</div>
-        <h1>Buxi Stuio</h1>
+        <h1>Buxi Studio</h1>
         <span class="pill-badge">CC0 · CDN ENGINE</span>
       </div>
       <div class="type-tabs" id="type-tabs">
@@ -479,7 +479,7 @@
     <section class="sidebar">
       <div class="stats">
         <span id="count-label">2,488 assets</span>
-        <span>Buxi Stuio · Popularity</span>
+        <span>Buxi Studio · Popularity</span>
       </div>
       <div id="model-grid" class="grid"></div>
     </section>
@@ -489,7 +489,7 @@
         <div class="overlay-top">
           <div class="info-pill">
             <h2 id="selected-name">Select any asset</h2>
-            <p id="selected-meta">Buxi Stuio — Models, Textures &amp; HDRIs via CDN.</p>
+            <p id="selected-meta">Buxi Studio — Models, Textures &amp; HDRIs via CDN.</p>
           </div>
           <button id="reset-cam">Reset Cam</button>
         </div>
@@ -497,7 +497,7 @@
           <img id="fallback-img" alt="Preview" />
           <div class="url-box" id="fallback-url"></div>
         </div>
-        <div id="status-toast" class="status-toast">Buxi Stuio ready — pick any asset</div>
+        <div id="status-toast" class="status-toast">Buxi Studio ready — pick any asset</div>
       </div>
 
       <div class="action-dock">
@@ -508,7 +508,7 @@
       </div>
 
       <div class="footer-credit">
-        <span>Buxi Stuio · Powered by <a href="https://polyhaven.com/" target="_blank" rel="noopener">Poly Haven</a> (CC0)</span>
+        <span>Buxi Studio · Powered by <a href="https://polyhaven.com/" target="_blank" rel="noopener">Poly Haven</a> (CC0)</span>
         <span>Drag to orbit · Scroll to zoom</span>
       </div>
     </section>
@@ -834,7 +834,7 @@
         ctx.activeGroup = gltf.scene;
         ctx.scene.add(ctx.activeGroup);
         fitCamera(ctx, ctx.activeGroup);
-        setToast('Loaded ' + asset.id + ' (' + currentResolved.resolution + ') via Buxi Stuio CDN');
+        setToast('Loaded ' + asset.id + ' (' + currentResolved.resolution + ') via Buxi Studio CDN');
       } catch (err) {
         fallbackEl.style.display = 'flex';
         fallbackImg.src = asset.thumbnail_url;
@@ -916,7 +916,7 @@
       const ext = fmt === 'diff' || fmt === 'rough' || fmt === 'jpg' ? 'jpg' : fmt === 'nor_gl' ? 'png' : fmt;
       const extFilename = id + '_' + fmtInfo.resolution + '.' + ext;
       triggerDownload(fmtInfo.url, extFilename);
-      setToast('Downloading ' + extFilename + ' via Buxi Stuio');
+      setToast('Downloading ' + extFilename + ' via Buxi Studio');
     });
 
     copyJsonBtn.addEventListener('click', async () => {
@@ -929,7 +929,7 @@
       if (!currentResolved) return;
       const snippet =
         currentResolved.type === 'hdri'
-          ? "// Buxi Stuio — Stream HDRI directly from CDN\nimport { RGBELoader } from 'three/addons/loaders/RGBELoader.js';\nconst env = await new RGBELoader().loadAsync('" + currentResolved.primary_url + "');\nscene.environment = env;"
+          ? "// Buxi Studio — Stream HDRI directly from CDN\nimport { RGBELoader } from 'three/addons/loaders/RGBELoader.js';\nconst env = await new RGBELoader().loadAsync('" + currentResolved.primary_url + "');\nscene.environment = env;"
           : "import { loadPolyHavenModel } from './polyhaven_loader.js';\n\nconst { scene } = await loadPolyHavenModel(" + JSON.stringify(currentResolved, null, 2) + ");\nthreeScene.add(scene);";
       await navigator.clipboard.writeText(snippet);
       setToast('Copied Three.js code to clipboard!');
