@@ -11,12 +11,12 @@ An installable **AI Agent Skill (`buxi-3d`)** + **Web Asset Studio (`index.html`
 Copy and paste this prompt into **any AI coding agent** (Antigravity, Claude Code, Cursor, Codex, Windsurf, Copilot, etc.) to automatically install and activate the `buxi-3d` skill:
 
 ```text
-Install the `buxi-3d` skill from https://github.com/buxisahab/polyhaven-scraper into my agent's skills directory (located at `skill/buxi-3d/` in the repo, including `SKILL.md` and `scripts/`).
+Install the `buxi-3d` skill from https://github.com/buxisahab/Buxi-Studio into my agent's skills directory (located at `skill/buxi-3d/` in the repo, including `SKILL.md` and `scripts/`).
 
 Clone the repo:
-  git clone --depth 1 https://github.com/buxisahab/polyhaven-scraper.git /tmp/polyhaven-scraper
+  git clone --depth 1 https://github.com/buxisahab/Buxi-Studio.git /tmp/Buxi-Studio
 
-Then save/copy `/tmp/polyhaven-scraper/skill/buxi-3d` as my active `buxi-3d` skill so whenever I ask for 3D models, PBR textures/materials, or HDRI skyboxes in any game or 3D project, you automatically search, download, convert to FBX (for Unity), and wire materials using this skill instead of creating placeholder primitives.
+Then save/copy `/tmp/Buxi-Studio/skill/buxi-3d` as my active `buxi-3d` skill so whenever I ask for 3D models, PBR textures/materials, or HDRI skyboxes in any game or 3D project, you automatically search, download, convert to FBX (for Unity), and wire materials using this skill instead of creating placeholder primitives.
 ```
 
 ---
@@ -37,7 +37,7 @@ Defined in [`skill/buxi-3d/SKILL.md`](skill/buxi-3d/SKILL.md), this skill teache
 
 ### Skill Directory Layout
 ```text
-polyhaven-scraper/
+Buxi-Studio/
 ├── skill/
 │   └── buxi-3d/
 │       ├── SKILL.md                  # Agent skill instructions & Unity/Three.js workflows
@@ -58,12 +58,12 @@ If you prefer installing manually:
 
 - **Antigravity / Global Skills**:
   ```bash
-  git clone --depth 1 https://github.com/buxisahab/polyhaven-scraper.git /tmp/polyhaven-scraper
-  cp -r /tmp/polyhaven-scraper/skill/buxi-3d ~/.gemini/config/skills/buxi-3d
+  git clone --depth 1 https://github.com/buxisahab/Buxi-Studio.git /tmp/Buxi-Studio
+  cp -r /tmp/Buxi-Studio/skill/buxi-3d ~/.gemini/config/skills/buxi-3d
   ```
 - **Project-Local Tooling**:
   ```bash
-  git clone --depth 1 https://github.com/buxisahab/polyhaven-scraper.git .tools/polyhaven-scraper
+  git clone --depth 1 https://github.com/buxisahab/Buxi-Studio.git .tools/Buxi-Studio
   ```
 
 ---
