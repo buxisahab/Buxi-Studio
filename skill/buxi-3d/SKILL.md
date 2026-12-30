@@ -1,12 +1,14 @@
 ---
 name: buxi-3d
-description: Use whenever a game or 3D project needs 3D models, realistic PBR textures, terrain, environment creation, vegetation, rocks, water, HDRI skyboxes, weather, snow, or environmental lighting. Always search and download CC0 assets through Buxi-Studio first. Never place untextured models or primitive placeholders in the final scene. Build complete, realistic, professionally textured environments using terrain painting, multiple PBR materials, proper model materials, environmental effects, and lighting.
+description: Multi-platform 3D asset & environment production skill (Priority 1: Unity, Priority 2: Unreal Engine, Priority 3: Three.js/WebGL). Use whenever a game or 3D project needs 3D models, realistic PBR textures, terrain, environment creation, vegetation, rocks, water, HDRI skyboxes, weather, snow, or environmental lighting. Always search and download CC0 assets through Buxi-Studio first. Never place untextured models or primitive placeholders in the final scene.
 metadata:
   category: workflow
-  triggers: buxi-3d, 3d-model, pbr-texture, hdri, skybox, fbx, gltf, glb, unity-urp, threejs, game-assets, cc0, material, terrain-layer, environment-design, landscape, mountain, snow, snowfall, forest, lake, ocean, biome, volumetric-effects
+  triggers: buxi-3d, 3d-model, pbr-texture, hdri, skybox, fbx, gltf, glb, usd, unity-urp, unreal-engine, ue5, threejs, game-assets, cc0, material, terrain-layer, environment-design, landscape, mountain, snow, snowfall, forest, lake, ocean, biome, volumetric-effects
 ---
 
-# Buxi-3D: Professional 3D Assets & Environment Creation
+# Buxi-3D: Multi-Platform 3D Assets & Environment Creation
+
+> **Platform Priority**: **1st Unity** → **2nd Unreal Engine** → **3rd Three.js / WebGL** (always match the user's project engine; default to Unity if unspecified).
 
 ## 1. Core Philosophy
 
@@ -181,9 +183,10 @@ Search Buxi-Studio for a matching HDRI before creating a skybox:
 
 ---
 
-## 10. Downloading & Integrating Assets
+## 10. Multi-Platform Downloading & Integration
 
-### Unity Asset Folder Structure
+### Priority 1: Unity (Default Primary Target)
+Organize downloaded assets under `Assets/Buxi3D/`:
 ```text
 Assets/
 └── Buxi3D/
@@ -195,7 +198,6 @@ Assets/
     └── VFX/         (Snowfall, Fog, Weather)
 ```
 
-### CLI Download Commands
 Use `2k` for most environment assets and `4k` for hero/close-up surfaces:
 ```bash
 # 3D Model (FBX + textures)
@@ -208,8 +210,28 @@ python3 .tools/Buxi-Studio/polyhaven_scraper.py --download <ASSET_ID> --res 2k -
 python3 .tools/Buxi-Studio/polyhaven_scraper.py --download <ASSET_ID> --format exr --res 2k --out-dir Assets/Buxi3D/HDRIs
 ```
 
-### Web / Three.js (Zero-Download CDN Streaming)
-Copy `.tools/Buxi-Studio/polyhaven_loader.js` and call `loadPolyHavenModel('<ASSET_ID>', { resolution: '2k' })`, or generate a CDN-linked `.gltf` via `--export-gltf <ASSET_ID> -r 2k`.
+### Priority 2: Unreal Engine (UE5)
+Download `.fbx` or `.usd` models, `2k`/`4k` PBR texture sets, and `.exr`/`.hdr` skies into `Content/Buxi3D/`:
+```bash
+# 3D Model (FBX or USD)
+python3 .tools/Buxi-Studio/polyhaven_scraper.py --download <ASSET_ID> --format fbx --res 2k --out-dir Content/Buxi3D/Models
+python3 .tools/Buxi-Studio/polyhaven_scraper.py --download <ASSET_ID> --format usd --res 2k --out-dir Content/Buxi3D/Models
+
+# PBR Textures & HDRI Sky
+python3 .tools/Buxi-Studio/polyhaven_scraper.py --download <ASSET_ID> --res 2k --out-dir Content/Buxi3D/Textures
+python3 .tools/Buxi-Studio/polyhaven_scraper.py --download <ASSET_ID> --format exr --res 2k --out-dir Content/Buxi3D/HDRIs
+```
+- **UE5 Materials**: Wire `Base Color` (`*_diff_*`), `Normal` (`*_nor_dx_*` or flip green channel on `*_nor_gl_*`), and packed ORM (`*_arm_*`: **R = AO**, **G = Roughness**, **B = Metallic**, Linear/Masks compression).
+- **UE5 Landscape & Lighting**: Use Landscape Material Layers with `LandscapeLayerBlend`, Nanite for high-poly rocks/props, **HDRIBackdrop** / **SkyLight** + **Volumetric Fog**, and **Niagara** for volumetric snowfall/weather.
+
+### Priority 3: Three.js / WebGL (Zero-Download CDN Streaming)
+Copy `.tools/Buxi-Studio/polyhaven_loader.js` and stream assets directly from CDN without storing heavy files locally:
+```js
+import { loadPolyHavenModel } from './polyhaven_loader.js';
+const { scene } = await loadPolyHavenModel('<ASSET_ID>', { resolution: '2k' });
+threeScene.add(scene);
+```
+Or generate a lightweight CDN-linked `.gltf` via `--export-gltf <ASSET_ID> -r 2k`, load HDRIs with `RGBELoader` (`scene.environment` + `scene.background`), and use `THREE.InstancedMesh` for foliage/rocks.
 
 ---
 
