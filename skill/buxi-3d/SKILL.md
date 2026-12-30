@@ -1,6 +1,6 @@
 ---
 name: buxi-3d
-description: Multi-platform 3D asset & environment production skill (Priority 1: Unity, Priority 2: Unreal Engine, Priority 3: Three.js/WebGL). Use whenever a game or 3D project needs 3D models, realistic PBR textures, terrain, environment creation, vegetation, rocks, water, HDRI skyboxes, weather, snow, or environmental lighting. Always search and download CC0 assets through Buxi-Studio first. Never place untextured models or primitive placeholders in the final scene.
+description: "Multi-platform 3D asset & environment production skill (Priority 1: Unity, Priority 2: Unreal Engine, Priority 3: Three.js/WebGL). Use whenever a game or 3D project needs 3D models, realistic PBR textures, terrain, environment creation, vegetation, rocks, water, HDRI skyboxes, weather, snow, or environmental lighting. Always search and download CC0 assets through Buxi-Studio first. Never place untextured models or primitive placeholders in the final scene."
 metadata:
   category: workflow
   triggers: buxi-3d, 3d-model, pbr-texture, hdri, skybox, fbx, gltf, glb, usd, unity-urp, unreal-engine, ue5, threejs, game-assets, cc0, material, terrain-layer, environment-design, landscape, mountain, snow, snowfall, forest, lake, ocean, biome, volumetric-effects
