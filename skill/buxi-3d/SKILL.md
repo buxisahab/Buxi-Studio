@@ -1,80 +1,260 @@
 ---
 name: buxi-3d
-description: Use whenever a game or 3D project needs 3D models, PBR textures/materials, or HDRI skyboxes/lighting. Search and download CC0 assets via Buxi-Studio instead of creating placeholder primitives, convert non-FBX models to FBX for Unity, and wire/update PBR textures and URP materials.
+description: Use whenever a game or 3D project needs 3D models, realistic PBR textures, terrain, environment creation, vegetation, rocks, water, HDRI skyboxes, weather, snow, or environmental lighting. Always search and download CC0 assets through Buxi-Studio first. Never place untextured models or primitive placeholders in the final scene. Build complete, realistic, professionally textured environments using terrain painting, multiple PBR materials, proper model materials, environmental effects, and lighting.
 metadata:
   category: workflow
-  triggers: buxi-3d, 3d-model, pbr-texture, hdri, skybox, fbx, gltf, glb, unity-urp, threejs, game-assets, cc0, material, terrain-layer
+  triggers: buxi-3d, 3d-model, pbr-texture, hdri, skybox, fbx, gltf, glb, unity-urp, threejs, game-assets, cc0, material, terrain-layer, environment-design, landscape, mountain, snow, snowfall, forest, lake, ocean, biome, volumetric-effects
 ---
 
-# Buxi-3D Assets (Models, PBR Textures & HDRIs)
+# Buxi-3D: Professional 3D Assets & Environment Creation
 
-## Core Rule
-Whenever a project needs **3D models** (rocks, trees, props, barriers, vehicles, buildings), **PBR textures/materials** (mud, sand, grass, asphalt, stone, wood), or **HDRIs/skyboxes**:
-1. **Search Buxi-3D catalog first** via `Buxi-Studio` instead of building procedural primitives or placeholder boxes.
-2. **Download directly** if a suitable CC0 asset exists.
-3. **Convert to `.fbx`** if the downloaded model is in `.gltf`/`.glb`/`.blend` format and the target engine is Unity.
-4. **Update textures and URP materials** so normal maps, occlusion, roughness/smoothness, and scale render correctly.
+## 1. Core Philosophy
+
+Buxi-3D is not just an asset downloader — it is a complete **3D environment production workflow**.
+
+Whenever creating or modifying a 3D scene, environment, game level, landscape, or individual 3D object:
+1. **Search Buxi-Studio** for suitable real-world CC0 assets first.
+2. **Download actual 3D models and PBR texture sets** (or stream via CDN for Web/Three.js).
+3. **Create the environment** using real terrain, materials, vegetation, rocks, water, and environmental lighting.
+4. **Apply realistic textures to every model** — inspect and wire all PBR maps.
+5. **Configure materials correctly** for the target rendering pipeline (Unity URP Lit, TerrainLayer, Three.js, etc.).
+6. **Add appropriate weather, atmosphere, lighting, and environmental effects**.
+7. **Verify the complete scene visually** before considering it finished.
+
+> **ABSOLUTE RULE: NEVER ADD AN UNTEXTURED 3D MODEL TO THE FINAL SCENE.**
+> No grey trees, white rocks, plain buildings, default-material props, untextured terrain, or unfinished placeholder primitives. Every model must have a suitable material and texture before placement. If an exact texture is unavailable, find a visually related PBR texture from Buxi-Studio and use that instead.
 
 ---
 
-## 1. Ensure `Buxi-Studio` is Available
-If `.tools/Buxi-Studio` does not exist in the workspace:
+## 2. Buxi-Studio Asset Library
+
+### Ensure `Buxi-Studio` Exists
+Use the bundled `scripts/polyhaven_scraper.py` if running from the installed skill directory, or clone into `.tools/Buxi-Studio` if not present:
 ```bash
 git clone --depth 1 https://github.com/buxisahab/Buxi-Studio.git .tools/Buxi-Studio
 ```
 
----
-
-## 2. Search for Assets
-Search by type (`models`, `textures`, `hdris`, or `all`), keyword, resolution (`1k`, `2k`, `4k`), and limit:
+### Search Assets Before Creating Anything
 ```bash
-python .tools/Buxi-Studio/polyhaven_scraper.py -t models -q "<keyword>" -r 2k -n 10 -o .tools/buxi-3d-models.json
-python .tools/Buxi-Studio/polyhaven_scraper.py -t textures -q "<keyword>" -r 2k -n 10 -o .tools/buxi-3d-textures.json
-python .tools/Buxi-Studio/polyhaven_scraper.py -t hdris -q "<keyword>" -r 2k -n 10 -o .tools/buxi-3d-hdris.json
+# 3D Models
+python3 .tools/Buxi-Studio/polyhaven_scraper.py -t models -q "mountain tree rocks forest" -r 2k -n 20 -o .tools/buxi-models.json
+
+# PBR Textures
+python3 .tools/Buxi-Studio/polyhaven_scraper.py -t textures -q "grass soil mud stone snow" -r 2k -n 20 -o .tools/buxi-textures.json
+
+# HDRIs & Skyboxes
+python3 .tools/Buxi-Studio/polyhaven_scraper.py -t hdris -q "outdoor forest mountain cloudy sky" -r 2k -n 10 -o .tools/buxi-hdris.json
 ```
-Optional filters: `-c <category>` (e.g. `nature`, `outdoor`, `ground`), `--max-polys <N>` for low/mid-poly game models.
+Optional filters: `-c <category>` (e.g., `nature`, `outdoor`, `ground`, `furniture`), `--max-polys <N>` for low/mid-poly game models. Always inspect available assets before downloading.
 
 ---
 
-## 3. Download & Integrate
+## 3. Complete Environment Creation Workflow
 
-### Unity (Local Offline Download — Recommended)
-Download models directly in `fbx` (or `gltf` if `fbx` is unavailable) and HDRIs in `hdr`/`exr`:
+Whenever a user requests an environment (**Forest**, **Mountain landscape**, **Snow biome**, **Desert**, **Beach**, **Island**, **Grassland**, **Valley**, **Lakeside**, **Rocky landscape**, **Tropical**), follow this sequence:
+
+### Step 1: Create the Landscape Foundation First
+Never start by randomly placing trees, rocks, or props.
+1. Create a `Terrain` object sized appropriately for the game level.
+2. Configure terrain height and heightmap resolution.
+3. Sculpt natural elevation variations: mountains, hills, valleys, slopes, cliffs, and flat areas.
+4. Reserve suitable basins/corridors for lakes, rivers, roads, and forests.
+5. Avoid perfectly flat landscapes unless explicitly requested.
+
+- **Mountain Environment**: Large terrain foundation with multiple mountain formations, natural slopes/valleys, lower grassland areas, rocky cliff surfaces, and basins for lakes/vegetation.
+- **Snow Environment**: Natural mountain/valley elevation sculpted to receive multiple snow and exposed-rock PBR materials.
+- **Beach Environment**: Coastal slopes, shoreline geometry, underwater bed, and areas reserved for dry sand, wet sand, rocks, and coastal vegetation.
+
+---
+
+## 4. Realistic Terrain Texture Painting
+
+Never leave terrain with a single repeated texture. Paint using **2–3 complementary PBR texture sets** per major landscape surface, driven by actual elevation, slope, and composition (never random).
+
+### Example: Mountain Environment Surface Mapping
+| Surface | Texture |
+| --- | --- |
+| Lower flat / meadow | Green grass |
+| Exposed slopes | Dry yellow grass |
+| Lower valleys | Natural dirt or mud |
+| Steep slopes & cliffs | Rock or stone |
+| High elevation peaks | Grey mountain rock |
+
+### Terrain Layer Requirements
+For each terrain material, download and configure:
+- Base Color / Albedo (`*_diff_*`)
+- Normal Map (`*_nor_gl_*`)
+- Roughness / Mask Map (`*_rough_*` / `*_arm_*`)
+- Ambient Occlusion (`*_ao_*`)
+- Displacement / Height Map (`*_disp_*`) when available
+
+Configure Unity `TerrainLayer` with diffuse texture, normal map, mask map, accurate `tileSize`, `normalScale`, `smoothness`, and soft blending transitions to avoid visible hard seams, stretching, or tiling repetition.
+
+---
+
+## 5. Trees, Rocks, Vegetation & Environmental Props
+
+After terrain sculpting and painting, populate the environment with real CC0 assets (trees, pine trees, dead trees, bushes, grass, plants, rocks, boulders, stones, fallen logs, branches, debris).
+
+### Mandatory Model Texturing Rule
+Every downloaded model must be inspected before placement:
+1. Inspect its existing materials and identify missing textures.
+2. Search Buxi-Studio for matching PBR textures (e.g., bark → aged wood/bark PBR, leaves → foliage PBR, rocks → granite/stone PBR, logs → weathered wood PBR).
+3. Download matching textures, create/update the material, and assign all required maps.
+4. Verify visually — **never leave models using Unity's default grey material**.
+
+### Natural Vegetation Placement
+- Vary scale, rotation, density, species, tint, spacing, and ground elevation.
+- Align naturally to terrain slope/elevation.
+- Use GPU Instancing, LOD Groups, and distance culling for performance.
+
+---
+
+## 6. Lakes, Rivers & Water Environments
+
+When the environment requires water:
+1. Shape the terrain basin/channel to form a natural shoreline and underwater bed.
+2. Configure a realistic water shader/material (reflections, depth-based color, transparency, smoothness, surface normal distortion, subtle waves/ripples).
+3. For **rivers**, follow terrain elevation with directional flow and bank stones/vegetation.
+4. Add shoreline rocks, wet sand/mud transitions, and aquatic/bank grass — never use an ordinary flat blue plane.
+
+---
+
+## 7. Snow Environment: Complete Snow Biome Workflow
+
+Snow must affect the **entire environment**, not just the terrain.
+
+### 7.1 Terrain Preparation
+Use 2–3 complementary snow/rock PBR sets from Buxi-Studio:
+| Surface | Texture |
+| --- | --- |
+| Main mountain surface | Clean white snow |
+| Hard-packed trails/ridges | Compressed snow |
+| Rocky snow areas | Snow-covered rock |
+| Rough drifts | Granular snow |
+| Exposed cliffs / frozen ground | Ice or dark rock |
+
+Blend by elevation and slope (thick snow on peaks/valleys, mixed snow + rock on slopes, exposed stone on sheer vertical faces).
+
+### 7.2 Snow-Covered Trees
+1. Use actual tree prefabs/FBX models — never replace every leaf with flat white.
+2. Preserve the original bark material.
+3. Apply snow PBR textures selectively to upward-facing branches and upper foliage surfaces using a snow shader, layered material, or vertex-color blending while keeping natural foliage visible underneath.
+
+### 7.3 Snow-Covered Rocks & Ground Props
+1. Use actual rock, log, bush, fence, and prop models — preserve original stone/wood textures.
+2. Apply snow accumulation mainly to upward-facing surfaces (slope/world-space masking), keeping vertical and underside faces exposed.
+
+---
+
+## 8. Mandatory Volumetric Snowfall
+
+> **ABSOLUTE RULE: NEVER CREATE SNOWFALL USING VISIBLE SQUARE BOXES OR LARGE SQUARE PARTICLES.**
+
+Snowfall must look like realistic atmospheric precipitation:
+- **Preferred**: Unity VFX Graph, soft camera-facing Particle System with depth fading, or GPU particles.
+- **Particle Requirements**: Soft circular/irregular snowflake alpha textures (no hard square edges), multiple sizes, varied fall speeds, subtle horizontal wind drift, randomized rotation, depth-aware fading, and continuous foreground/background depth.
+- **Atmospheric Integration**: Pair with cold ambient lighting, winter fog, appropriate visibility distance, and optional ground snow-blowing effects.
+
+---
+
+## 9. HDRI, Skybox & Environmental Lighting
+
+Search Buxi-Studio for a matching HDRI before creating a skybox:
+
+| Environment | Recommended HDRI |
+| --- | --- |
+| Mountain | Outdoor mountain sky |
+| Forest | Forest or natural daylight |
+| Snow | Overcast winter sky |
+| Desert | Warm outdoor daylight |
+| Beach | Coastal daylight |
+| Sunset | Warm sunset environment |
+| Night | Dark outdoor or night sky |
+
+### Unity Skybox Configuration
+1. Download HDRI in `.exr` or `.hdr` format.
+2. Import into Unity and configure texture shape (`2D` for `Skybox/Panoramic` or `Cube` for `Skybox/Cubemap`).
+3. Assign to Skybox material and set `RenderSettings.skybox`.
+4. Configure ambient lighting, Reflection Probes, Directional Light angle/color temperature, and post-processing exposure.
+5. For **Snow Lighting**: use cool overcast ambient lighting with soft shadows and realistic white balance (avoid oversaturated neon blue).
+
+---
+
+## 10. Downloading & Integrating Assets
+
+### Unity Asset Folder Structure
+```text
+Assets/
+└── Buxi3D/
+    ├── Models/      (Trees, Rocks, Vegetation, Props)
+    ├── Textures/    (Ground, Grass, Rock, Snow, Wood, Foliage)
+    ├── Materials/   (Terrain, Vegetation, Snow, Props)
+    ├── HDRIs/
+    ├── Prefabs/
+    └── VFX/         (Snowfall, Fog, Weather)
+```
+
+### CLI Download Commands
+Use `2k` for most environment assets and `4k` for hero/close-up surfaces:
 ```bash
 # 3D Model (FBX + textures)
-python .tools/Buxi-Studio/polyhaven_scraper.py --download <ASSET_ID> --format fbx --res 2k --out-dir Assets/Buxi3D/Models
+python3 .tools/Buxi-Studio/polyhaven_scraper.py --download <ASSET_ID> --format fbx --res 2k --out-dir Assets/Buxi3D/Models
 
 # PBR Texture Set
-python .tools/Buxi-Studio/polyhaven_scraper.py --download <ASSET_ID> --res 2k --out-dir Assets/Buxi3D/Textures
+python3 .tools/Buxi-Studio/polyhaven_scraper.py --download <ASSET_ID> --res 2k --out-dir Assets/Buxi3D/Textures
 
 # HDRI Skybox
-python .tools/Buxi-Studio/polyhaven_scraper.py --download <ASSET_ID> --format exr --res 2k --out-dir Assets/Buxi3D/HDRIs
+python3 .tools/Buxi-Studio/polyhaven_scraper.py --download <ASSET_ID> --format exr --res 2k --out-dir Assets/Buxi3D/HDRIs
 ```
 
-### Web / Three.js
-- Copy `.tools/Buxi-Studio/polyhaven_loader.js` and call `loadPolyHavenModel('<ASSET_ID>', { resolution: '2k' })`, or generate a CDN-linked `.gltf` with `--export-gltf <ASSET_ID> -r 2k`.
+### Web / Three.js (Zero-Download CDN Streaming)
+Copy `.tools/Buxi-Studio/polyhaven_loader.js` and call `loadPolyHavenModel('<ASSET_ID>', { resolution: '2k' })`, or generate a CDN-linked `.gltf` via `--export-gltf <ASSET_ID> -r 2k`.
 
 ---
 
-## 4. Convert Non-FBX Models to FBX (Unity)
-If a downloaded model is `.glb`, `.gltf`, or `.blend` instead of `.fbx`, convert it to `.fbx` before wiring it into Unity:
+## 11. Unity FBX Conversion
+
+If a downloaded model is in `.glb`, `.gltf`, or `.blend` format, convert it to `.fbx` via Blender CLI (when available):
 ```bash
-# Using Blender CLI (if installed) to convert GLTF/GLB -> FBX
 blender --background --python-expr "import bpy; bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=r'<INPUT_GLTF>'); bpy.ops.export_scene.fbx(filepath=r'<OUTPUT_FBX>', use_selection=False, apply_scale_options='FBX_SCALE_ALL', path_mode='COPY', embed_textures=False)"
 ```
-- Verify scale (`1 unit = 1 meter`), forward axis, and colliders after importing into Unity.
+Verify scale (`1 unit = 1 meter`), forward axis, orientation, mesh hierarchy, UVs, materials, texture references, normals, and colliders.
 
 ---
 
-## 5. Update Textures & URP Materials in Unity
-After downloading/converting assets into `Assets/Buxi3D/...`:
-1. **Normal Maps**: Set `TextureImporter.textureType = TextureImporterType.NormalMap` on `*_nor_gl*` / `*NormalGL*` textures and reimport.
-2. **URP Lit Material (`Universal Render Pipeline/Lit`)**:
-   - `_BaseMap` ← `*_diff_*` / `*_Color*`
-   - `_BumpMap` ← `*_nor_gl_*` (call `mat.EnableKeyword("_NORMALMAP")`, set `_BumpScale`)
-   - `_OcclusionMap` ← `*_ao_*`
-   - `_Smoothness` ← tune from `*_rough_*` (rough surfaces `0.15–0.35`, wet/glossy `0.70–0.90`)
-3. **Terrain Layers (`TerrainLayer`)**:
-   - Assign `diffuseTexture` (`*_diff_*`), `normalMapTexture` (`*_nor_gl_*`), `tileSize`, and `normalScale`.
-4. **HDRIs / Skyboxes**:
-   - Assign `.exr`/`.hdr` to a `Skybox/Panoramic` (or `Skybox/Cubemap` with `TextureImporterShape.TextureCube`) material and set `RenderSettings.skybox`.
+## 12. PBR Material Configuration in Unity URP
+
+Use `Universal Render Pipeline/Lit` for standard PBR materials:
+
+| Texture Map | Unity URP Property |
+| --- | --- |
+| Base Color / Albedo | `_BaseMap` |
+| Normal (`*_nor_gl*`) | `_BumpMap` (enable `_NORMALMAP`, set `_BumpScale`) |
+| Occlusion (`*_ao*`) | `_OcclusionMap` |
+| Metallic / Mask Map | `_MetallicGlossMap` |
+| Smoothness | `_Smoothness` |
+
+- Mark normal maps as `TextureImporterType.NormalMap` and reimport.
+- Remember roughness vs. smoothness are inverted: **`Smoothness = 1 - Roughness`** — do not plug a raw roughness map directly into Smoothness without inverting.
+- Check alpha clipping for foliage and color space (sRGB for BaseMap, Linear for Normal/Roughness/AO).
+
+---
+
+## 13. Performance Optimization
+
+- Add **LOD Groups** on trees, rocks, and detailed props.
+- Enable **GPU Instancing** on repeated vegetation/prop materials.
+- Optimize terrain detail density, tree draw distance, and heightmap resolution.
+- Use **Occlusion Culling**, texture compression, mipmaps, efficient shadow distances, and bounded VFX particle counts.
+- Avoid excessive `4K` textures on distant/small objects.
+
+---
+
+## 14. Final Quality Assurance Checklist
+
+- **Terrain**: Natural geometry/slopes, 2–3+ blended PBR textures, no obvious stretching or tiling.
+- **Models**: All trees, rocks, and props have complete PBR materials — zero grey/untextured assets, correct scale and orientation.
+- **Water**: Realistic reflections, depth color, shoreline blending, and flow/ripples.
+- **Snow (if applicable)**: Multi-texture snow terrain, snow on upper tree/rock surfaces, soft volumetric snowfall (no square boxes), cold overcast lighting + fog.
+- **Lighting & Final Scene**: Appropriate HDRI skybox, directional/ambient lighting, reflection probes, no pink/missing shaders, solid FPS, and clean camera framing.
