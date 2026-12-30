@@ -1,14 +1,15 @@
-# Buxi Studio — `buxi-3d` Agent Skill & 3D CDN Browser
+# Buxi Studio — `buxi-3d` Multi-Platform 3D Skill & Asset Studio
 
-An installable **AI Agent Skill (`buxi-3d`)** + **Web Asset Studio (`index.html`)** for searching, streaming, and downloading **2,488+ CC0 3D models, PBR textures, and HDRIs** directly into game engines (**Unity**, **Godot**, **Unreal**, **Three.js / WebGL**).
+An installable **Multi-Platform AI Agent Skill (`buxi-3d`)** + **Web Asset Studio (`https://buxisahab.github.io/Buxi-Studio/`)** for searching, streaming, and downloading **2,488+ CC0 3D models, PBR textures, and HDRIs** with a complete 3D environment production workflow.
 
+> **Platform Priority**: **1st Unity** → **2nd Unreal Engine (UE5)** → **3rd Three.js / WebGL**  
 > Powered by **Sahadat Buxi**.
 
 ---
 
 ## 1. Install the Skill with One Prompt (Any AI Agent)
 
-Copy and paste this prompt into **any AI coding agent** (Antigravity, Claude Code, Cursor, Codex, Windsurf, Copilot, etc.) to automatically install and activate the `buxi-3d` skill:
+Copy and paste this prompt into **any AI coding agent** (Antigravity, Claude Code, Cursor, Codex, Windsurf, Copilot, etc.) to install and activate the `buxi-3d` skill:
 
 ```text
 Install the `buxi-3d` skill from https://github.com/buxisahab/Buxi-Studio into my agent's skills directory (located at `skill/buxi-3d/` in the repo, including `SKILL.md` and `scripts/`).
@@ -16,31 +17,32 @@ Install the `buxi-3d` skill from https://github.com/buxisahab/Buxi-Studio into m
 Clone the repo:
   git clone --depth 1 https://github.com/buxisahab/Buxi-Studio.git /tmp/Buxi-Studio
 
-Then save/copy `/tmp/Buxi-Studio/skill/buxi-3d` as my active `buxi-3d` skill so whenever I ask for 3D models, PBR textures/materials, or HDRI skyboxes in any game or 3D project, you automatically search, download, convert to FBX (for Unity), and wire materials using this skill instead of creating placeholder primitives.
+Then save/copy `/tmp/Buxi-Studio/skill/buxi-3d` as my active `buxi-3d` skill so whenever I ask for 3D models, PBR textures, terrain, snow/forest/mountain biomes, water, or HDRI lighting in Unity, Unreal Engine, or Three.js, you automatically follow the `buxi-3d` production workflow instead of placing untextured models or primitive placeholders.
 ```
 
 ---
 
 ## 2. What the `buxi-3d` Skill Does
 
-Defined in [`skill/buxi-3d/SKILL.md`](skill/buxi-3d/SKILL.md), this skill teaches AI coding agents to:
+Defined in [`skill/buxi-3d/SKILL.md`](skill/buxi-3d/SKILL.md), `buxi-3d` is a full **3D asset & environment production standard** (not just a downloader):
 
-1. **Search 2,488+ CC0 Assets First** — Never build ugly placeholder boxes when a real photorealistic CC0 model, PBR texture set, or HDRI exists (522 Models, 878 PBR Textures, 1,088 HDRIs).
-2. **Download Locally or Stream via CDN**:
-   - **Unity / Godot / Unreal (Offline)**: Downloads `.fbx`, `.gltf` (+ `.bin` & textures), `.blend`, `.usd`, `.hdr`, or `.exr` straight into `Assets/Buxi3D/...`.
-   - **Three.js / Web (Zero-Download)**: Uses [`polyhaven_loader.js`](polyhaven_loader.js) or `--export-gltf` to stream meshes and textures directly from CDN with zero local asset files.
-3. **Auto-Convert Non-FBX Models for Unity**: Converts `.gltf` / `.glb` / `.blend` to `.fbx` via Blender CLI when `.fbx` isn't directly available.
-4. **Configure Unity URP Materials, TerrainLayers & Skyboxes**:
-   - Marks `*_nor_gl*` as `TextureImporterType.NormalMap`.
-   - Wires `_BaseMap`, `_BumpMap`, `_OcclusionMap`, and `_Smoothness` on `Universal Render Pipeline/Lit`.
-   - Sets up `TerrainLayer` textures and `Skybox/Panoramic` HDRI lighting.
+1. **Multi-Platform Engine Support**:
+   - **Priority 1 — Unity (URP / HDRP)**: Organizes assets in `Assets/Buxi3D/`, downloads `.fbx` (or auto-converts `.gltf`/`.glb`/`.blend` via Blender CLI), configures `Terrain` + multi-texture `TerrainLayer` painting, wires `Universal Render Pipeline/Lit` (`_BaseMap`, `_BumpMap`, `_OcclusionMap`, `Smoothness = 1 - Roughness`), and sets up `Skybox/Panoramic` HDRIs.
+   - **Priority 2 — Unreal Engine (UE5)**: Downloads `.fbx` / `.usd` + PBR textures + `.exr` skies into `Content/Buxi3D/`, maps BaseColor / Normal / packed ORM (`*_arm_*`: R=AO, G=Roughness, B=Metallic), Nanite, `LandscapeLayerBlend`, HDRIBackdrop, and Niagara weather.
+   - **Priority 3 — Three.js / WebGL**: Zero-download CDN streaming via [`polyhaven_loader.js`](polyhaven_loader.js) (`loadPolyHavenModel()`), `--export-gltf`, `RGBELoader` HDRIs, and `THREE.InstancedMesh`.
+2. **Zero Untextured Models Rule**: Never places grey/default-material models or primitive placeholders; every tree, rock, and prop is inspected and textured before placement.
+3. **Complete Biome & Environment Workflows**:
+   - **Terrain-First Sculpting & Multi-Texture Painting** (2–3 complementary PBR sets per surface, blended by slope and elevation).
+   - **Lakes, Rivers & Water** (shoreline sculpting, reflections, depth color, flow/ripples).
+   - **Snow Biome & Volumetric Snowfall** (multi-texture snow terrain, upper-surface snow on trees/rocks, soft volumetric snowfall particles — never square boxes).
+   - **Optimization & QA Checklist** (LOD Groups, GPU Instancing, Occlusion Culling, visual & shader verification).
 
 ### Skill Directory Layout
 ```text
 Buxi-Studio/
 ├── skill/
 │   └── buxi-3d/
-│       ├── SKILL.md                  # Agent skill instructions & Unity/Three.js workflows
+│       ├── SKILL.md                  # Multi-platform 3D & environment workflow spec
 │       └── scripts/
 │           ├── polyhaven_scraper.py  # Bundled CLI scraper & downloader
 │           └── polyhaven_loader.js   # Bundled Three.js CDN loader
@@ -53,8 +55,6 @@ Buxi-Studio/
 ---
 
 ## 3. Manual / CLI Skill Setup
-
-If you prefer installing manually:
 
 - **Antigravity / Global Skills**:
   ```bash
@@ -71,13 +71,13 @@ If you prefer installing manually:
 ## 4. CLI Usage (`polyhaven_scraper.py`)
 
 ```bash
-# Search 3D models, textures, or HDRIs
-python3 polyhaven_scraper.py -t models -q "barrel" -r 2k -n 10 -o models.json
-python3 polyhaven_scraper.py -t textures -q "brick" -r 2k -n 10 -o textures.json
-python3 polyhaven_scraper.py -t hdris -q "sunset" -r 2k -n 10 -o hdris.json
+# Search 3D models, PBR textures, or HDRIs
+python3 polyhaven_scraper.py -t models -q "pine tree rock" -r 2k -n 20 -o models.json
+python3 polyhaven_scraper.py -t textures -q "snow mud grass" -r 2k -n 20 -o textures.json
+python3 polyhaven_scraper.py -t hdris -q "mountain overcast" -r 2k -n 10 -o hdris.json
 
-# Download an asset + all textures locally (gltf, fbx, blend, usd, hdr, exr)
-python3 polyhaven_scraper.py --download ArmChair_01 --format fbx --res 2k --out-dir ./assets
+# Download an asset + all textures locally (fbx, gltf, blend, usd, hdr, exr)
+python3 polyhaven_scraper.py --download ArmChair_01 --format fbx --res 2k --out-dir Assets/Buxi3D/Models
 
 # Export a lightweight CDN-linked .gltf (no texture downloads)
 python3 polyhaven_scraper.py --export-gltf ArmChair_01 -r 2k
@@ -87,13 +87,14 @@ python3 polyhaven_scraper.py --export-gltf ArmChair_01 -r 2k
 
 ## 5. Buxi Studio Web UI (`index.html`)
 
-Open `index.html` in any browser (or host on GitHub Pages) to visually browse all **2,488 assets**:
-- **Golden-White Glassmorphism UI** with independent left/right scrolling.
-- Filter by **All**, **Models**, **Textures**, **HDRIs**, category, keyword, and resolution (`1K`–`8K`).
-- One-click **Download** (`.gltf` CDN-linked, `.fbx`, `.blend`, `.usd`, `.hdr`, `.exr`, `.mtlx`, PBR maps), **Copy CDN JSON**, and **Copy Game Code**.
+Live at **https://buxisahab.github.io/Buxi-Studio/** (or open `index.html` locally):
+- **Golden-White Glassmorphism UI** — responsive across Desktop (full-width grid + centered modal) and Mobile (2-column grid + floating bottom nav + slide-up bottom sheet).
+- **All 2,488 Assets** — infinite scroll + Load More across **Models (522)**, **Textures (878)**, and **HDRIs (1,088)** with **tab-specific category chips** and skeleton loading shimmer.
+- **High-Res Multi-Angle Preview Gallery** — view Studio Render, Clay, Front/Side/Top views, or 360°/Scene HDRI renders.
+- **Format & Resolution Selector with Live File Sizes** — download complete **`.zip` bundles** (`glTF .zip`, `FBX .zip`, `Blender .zip`, `USD .zip`, `All PBR Maps .zip`), **`.hdr`/`.exr`**, **CDN-linked `.gltf`**, or copy **CDN JSON** & **Game Code**.
 
 ---
 
 ## 6. Keywords & Supported Ecosystems
 
-`buxi-3d` · `buxi-studio` · `3d-models` · `pbr-textures` · `hdri-skybox` · `cc0-assets` · `unity-urp` · `threejs` · `godot` · `unreal-engine` · `gltf` · `glb` · `fbx` · `blend` · `usd` · `game-development` · `game-assets` · `ai-agent-skill` · `antigravity-skill` · `claude-code-skill` · `cursor-skill` · `codex-skill` · `zero-download-cdn`
+`buxi-3d` · `buxi-studio` · `3d-models` · `pbr-textures` · `hdri-skybox` · `cc0-assets` · `unity-urp` · `unreal-engine` · `ue5` · `threejs` · `godot` · `environment-design` · `terrain-layer` · `snow-biome` · `volumetric-effects` · `gltf` · `glb` · `fbx` · `blend` · `usd` · `game-development` · `game-assets` · `ai-agent-skill` · `antigravity-skill` · `claude-code-skill` · `cursor-skill` · `codex-skill` · `zero-download-cdn`
