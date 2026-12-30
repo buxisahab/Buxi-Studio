@@ -187,7 +187,7 @@
       #selected-name { font-size: 20px !important; }
       #selected-meta { font-size: 14px !important; }
       #cdn-url-box { font-size: 13px !important; padding: 10px 12px !important; }
-      #dl-format, #download-btn, #copy-manifest, #copy-code {
+      #modal-res, #dl-format, #download-btn, #copy-manifest, #copy-code {
         font-size: 16px !important;
         min-height: 48px !important;
         padding: 10px 14px !important;
@@ -413,13 +413,22 @@
         </div>
 
         <div class="space-y-2.5 pt-1">
-          <label class="block text-xs font-semibold muted-gold" for="dl-format">Download Format</label>
-          <div class="flex gap-2">
-            <select id="dl-format" class="flex-1 rounded-xl glass-input px-3 py-2.5 text-xs font-medium focus:outline-none"></select>
-            <button id="download-btn" disabled class="px-5 py-2.5 rounded-xl gold-btn text-xs font-bold disabled:opacity-40 transition-all">
-              Download
-            </button>
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-semibold muted-gold" for="dl-format">Resolution &amp; Format</label>
+            <span id="dl-size-label" class="text-xs font-mono muted-gold">—</span>
           </div>
+          <div class="flex gap-2">
+            <select id="modal-res" class="w-20 rounded-xl glass-input px-2.5 py-2.5 text-xs font-bold focus:outline-none">
+              <option value="1k">1K</option>
+              <option value="2k" selected>2K</option>
+              <option value="4k">4K</option>
+              <option value="8k">8K</option>
+            </select>
+            <select id="dl-format" class="flex-1 rounded-xl glass-input px-3 py-2.5 text-xs font-medium focus:outline-none"></select>
+          </div>
+          <button id="download-btn" disabled class="w-full px-5 py-2.5 rounded-xl gold-btn text-xs font-bold disabled:opacity-40 transition-all">
+            Download
+          </button>
 
           <div class="grid grid-cols-2 gap-2">
             <button id="copy-manifest" disabled class="px-3 py-2.5 rounded-xl glass-sub text-xs font-semibold hover:opacity-90 disabled:opacity-40">
@@ -462,6 +471,8 @@
     const categoryEl = document.getElementById('category');
     const resEl = document.getElementById('resolution');
     const formatEl = document.getElementById('dl-format');
+    const modalResEl = document.getElementById('modal-res');
+    const dlSizeEl = document.getElementById('dl-size-label');
     const countEl = document.getElementById('count-label');
     const countTopEl = document.getElementById('count-label-top');
     const toastEl = document.getElementById('status-toast');
@@ -558,96 +569,75 @@
       });
     }
 
-    function updateFormatOptions(assetType) {
-      const opts =
-        assetType === 'hdri'
-          ? [['hdr', '.hdr (Radiance HDR)'], ['exr', '.exr (OpenEXR)'], ['jpg', '.jpg (Tonemapped)']]
-          : assetType === 'texture'
-          ? [['gltf-cdn', '.gltf (CDN-linked PBR)'], ['blend', '.blend (Blender)'], ['mtlx', '.mtlx (MaterialX)'], ['diff', 'Diffuse (.jpg)'], ['nor_gl', 'Normal (.png)'], ['rough', 'Roughness (.jpg)']]
-          : [['gltf-cdn', '.gltf (CDN-linked)'], ['fbx', '.fbx (Direct CDN)'], ['blend', '.blend (Blender)'], ['usd', '.usd (USD)']];
+    function formatBytes(bytes) {
+      if (!bytes) return '';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+    }
 
+    function computeEntrySize(entry) {
+      if (!entry) return 0;
+      let total = entry.size || 0;
+      Object.values(entry.include || {}).forEach((v) => { total += (v && v.size) || 0; });
+      return total;
+    }
+
+    function updateFormatOptions(resolved) {
       formatEl.innerHTML = '';
-      opts.forEach(([val, label]) => {
+      if (!resolved) return;
+
+      const options = [];
+      const fmts = resolved.formats || {};
+
+      if (resolved.type === 'hdri') {
+        if (fmts.hdr?.url) options.push(['hdr', 'HDR (.hdr)' + (fmts.hdr.size ? ' · ' + formatBytes(fmts.hdr.size) : '')]);
+        if (fmts.exr?.url) options.push(['exr', 'EXR (.exr)' + (fmts.exr.size ? ' · ' + formatBytes(fmts.exr.size) : '')]);
+        if (fmts.jpg?.url) options.push(['jpg', 'Tonemapped (.jpg)']);
+      } else if (resolved.type === 'texture') {
+        if (resolved.pbr_maps && resolved.pbr_maps.length) {
+          const totalPbr = resolved.pbr_maps.reduce((s, m) => s + (m.size || 0), 0);
+          options.push(['pbr-zip', 'All PBR Maps (.zip)' + (totalPbr ? ' · ' + formatBytes(totalPbr) : '')]);
+        }
+        if (fmts.gltf?.url) options.push(['gltf-zip', 'glTF + Textures (.zip)' + (fmts.gltf.totalSize ? ' · ' + formatBytes(fmts.gltf.totalSize) : '')]);
+        if (fmts.blend?.url) options.push(['blend-zip', 'Blender (.blend)' + (fmts.blend.totalSize ? ' · ' + formatBytes(fmts.blend.totalSize) : '')]);
+        if (fmts.mtlx?.url) options.push(['mtlx', 'MaterialX (.mtlx)']);
+        if (fmts.gltf?.url) options.push(['gltf-cdn', 'glTF (CDN-linked .gltf)']);
+        if (fmts.diff?.url) options.push(['diff', 'Diffuse (.jpg)']);
+        if (fmts.nor_gl?.url) options.push(['nor_gl', 'Normal GL (.png)']);
+        if (fmts.rough?.url) options.push(['rough', 'Roughness (.jpg)']);
+      } else {
+        if (fmts.gltf?.url) options.push(['gltf-zip', 'glTF (.zip)' + (fmts.gltf.totalSize ? ' · ' + formatBytes(fmts.gltf.totalSize) : '')]);
+        if (fmts.fbx?.url) options.push(['fbx-zip', 'FBX (.zip)' + (fmts.fbx.totalSize ? ' · ' + formatBytes(fmts.fbx.totalSize) : '')]);
+        if (fmts.blend?.url) options.push(['blend-zip', 'Blender (.zip)' + (fmts.blend.totalSize ? ' · ' + formatBytes(fmts.blend.totalSize) : '')]);
+        if (fmts.usd?.url) options.push(['usd-zip', 'USD (.zip)' + (fmts.usd.totalSize ? ' · ' + formatBytes(fmts.usd.totalSize) : '')]);
+        if (fmts.gltf?.url) options.push(['gltf-cdn', 'glTF (CDN-linked .gltf)']);
+      }
+
+      options.forEach(([val, label]) => {
         const o = document.createElement('option');
         o.value = val;
         o.textContent = label;
         formatEl.appendChild(o);
       });
+      updateSizeReadout();
     }
 
-    function appendCards(startIdx, endIdx) {
-      const oldMore = document.getElementById('load-more-wrap');
-      if (oldMore) oldMore.remove();
-
-      const slice = filteredList.slice(startIdx, endIdx);
-      for (const m of slice) {
-        const isActive = currentAsset && currentAsset.id === m.id;
-        const card = document.createElement('button');
-        card.type = 'button';
-        card.dataset.id = m.id;
-        card.className = 'text-left rounded-xl overflow-hidden glass-card transition-all flex flex-col ' + (isActive ? 'active-card' : '');
-        const subMeta = m.t === 'model' ? (m.polycount || 0).toLocaleString() + ' tris' : (m.categories || []).slice(0, 2).join(', ') || m.t;
-
-        card.innerHTML =
-          '<div class="asset-card-img skeleton-box relative w-full overflow-hidden">' +
-            '<img src="' + m.thumbnail_url + '" loading="lazy" onload="this.classList.add(\'loaded\'); this.parentElement.classList.remove(\'skeleton-box\')" alt="' + (m.name || m.id) + '" class="img-fade w-full h-full object-cover" />' +
-            '<span class="absolute top-2 right-2 text-xs font-bold uppercase px-1.5 py-0.5 rounded pill-gold">' + m.t + '</span>' +
-          '</div>' +
-          '<div class="p-2.5 w-full">' +
-            '<div class="text-xs font-bold text-[#1f1910] truncate">' + (m.name || m.id) + '</div>' +
-            '<div class="text-xs muted-gold truncate mt-0.5">' + subMeta + '</div>' +
-          '</div>';
-
-        card.addEventListener('click', () => {
-          selectAsset(m);
-          openMobileSheet();
-        });
-        gridEl.appendChild(card);
+    function updateSizeReadout() {
+      if (!currentResolved) { dlSizeEl.textContent = '—'; return; }
+      const fmt = formatEl.value;
+      const fmts = currentResolved.formats || {};
+      let bytes = 0;
+      if (fmt === 'pbr-zip') bytes = (currentResolved.pbr_maps || []).reduce((s, m) => s + (m.size || 0), 0);
+      else if (fmt.endsWith('-zip')) {
+        const key = fmt.replace('-zip', '');
+        bytes = fmts[key]?.totalSize || fmts[key]?.size || 0;
+      } else if (fmts[fmt]) {
+        bytes = fmts[fmt].size || 0;
       }
-      renderedCount = Math.min(endIdx, filteredList.length);
-
-      if (renderedCount < filteredList.length) {
-        const wrap = document.createElement('div');
-        wrap.id = 'load-more-wrap';
-        wrap.className = 'col-span-full flex justify-center py-4';
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'px-5 py-2.5 rounded-xl gold-btn text-xs font-bold';
-        btn.textContent = 'Load More (' + (filteredList.length - renderedCount).toLocaleString() + ' remaining)';
-        btn.addEventListener('click', () => appendCards(renderedCount, renderedCount + PAGE_SIZE));
-        wrap.appendChild(btn);
-        gridEl.appendChild(wrap);
-      }
+      dlSizeEl.textContent = bytes ? formatBytes(bytes) : currentResolved.resolution;
     }
 
-    function renderGrid() {
-      const q = searchEl.value.trim().toLowerCase();
-      const cat = categoryEl.value;
-      filteredList = allAssets.filter((m) => {
-        if (activeType !== 'all' && m.t !== activeType) return false;
-        if (cat && !(m.categories || []).includes(cat)) return false;
-        if (q) {
-          const hay = (m.id + ' ' + (m.name || '') + ' ' + (m.tags || []).join(' ') + ' ' + (m.categories || []).join(' ')).toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-
-      const countStr = filteredList.length.toLocaleString() + ' assets';
-      countEl.textContent = countStr;
-      if (countTopEl) countTopEl.textContent = filteredList.length.toLocaleString();
-      gridEl.innerHTML = '';
-      renderedCount = 0;
-      gridEl.scrollTop = 0;
-      appendCards(0, PAGE_SIZE);
-    }
-
-    gridEl.addEventListener('scroll', () => {
-      if (renderedCount >= filteredList.length) return;
-      if (gridEl.scrollTop + gridEl.clientHeight >= gridEl.scrollHeight - 500) {
-        appendCards(renderedCount, renderedCount + PAGE_SIZE);
-      }
-    });
+    formatEl.addEventListener('change', updateSizeReadout);
 
     async function resolveAssetUrls(asset, wantedRes) {
       const r = wantedRes || '2k';
@@ -658,59 +648,81 @@
 
         if (asset.t === 'hdri') {
           const hdriRes = files.hdri || {};
-          const chosen = hdriRes[r] ? r : ['2k', '1k', '4k', '8k'].find((k) => hdriRes[k]) || Object.keys(hdriRes)[0];
+          const avail = Object.keys(hdriRes);
+          const chosen = hdriRes[r] ? r : ['2k', '1k', '4k', '8k'].find((k) => hdriRes[k]) || avail[0];
           const entry = hdriRes[chosen] || {};
           return {
-            id: asset.id, type: 'hdri', resolution: chosen,
+            id: asset.id, type: 'hdri', resolution: chosen, available_res: avail,
             primary_url: (entry.hdr && entry.hdr.url) || (entry.exr && entry.exr.url),
             formats: {
-              hdr: { resolution: chosen, url: entry.hdr && entry.hdr.url },
-              exr: { resolution: chosen, url: entry.exr && entry.exr.url },
-              jpg: { resolution: chosen, url: files.tonemapped && files.tonemapped.url },
+              hdr: { resolution: chosen, url: entry.hdr?.url, size: entry.hdr?.size || 0 },
+              exr: { resolution: chosen, url: entry.exr?.url, size: entry.exr?.size || 0 },
+              jpg: { resolution: chosen, url: files.tonemapped?.url, size: files.tonemapped?.size || 0 },
             },
           };
         }
 
         const gltfRes = files.gltf || {};
-        const chosen = gltfRes[r] ? r : ['2k', '1k', '4k', '8k'].find((k) => gltfRes[k]) || Object.keys(gltfRes)[0];
-        const entry = gltfRes[chosen] && gltfRes[chosen].gltf;
+        const avail = Object.keys(gltfRes);
+        const chosen = gltfRes[r] ? r : ['2k', '1k', '4k', '8k'].find((k) => gltfRes[k]) || avail[0];
+        const entry = gltfRes[chosen]?.gltf;
         const includeMap = {};
-        if (entry && entry.include) {
+        if (entry?.include) {
           for (const [k, v] of Object.entries(entry.include)) {
-            if (v && v.url) includeMap[k] = v.url;
+            if (v?.url) includeMap[k] = v.url;
           }
         }
+
         const formats = {};
         ['gltf', 'fbx', 'blend', 'usd', 'mtlx'].forEach((fmt) => {
           const fRes = files[fmt];
           if (!fRes) return;
           const rKey = fRes[r] ? r : ['2k', '1k', '4k', '8k'].find((k) => fRes[k]) || Object.keys(fRes)[0];
-          if (fRes[rKey] && fRes[rKey][fmt]) formats[fmt] = { resolution: rKey, url: fRes[rKey][fmt].url };
+          const fEntry = fRes[rKey]?.[fmt];
+          if (fEntry?.url) {
+            formats[fmt] = {
+              resolution: rKey,
+              url: fEntry.url,
+              size: fEntry.size || 0,
+              totalSize: computeEntrySize(fEntry),
+              include: fEntry.include || {},
+            };
+          }
         });
+
+        const pbrMaps = [];
         if (asset.t === 'texture') {
-          const mapPick = (key, ext) => files[key] && files[key][chosen] && files[key][chosen][ext] && files[key][chosen][ext].url;
-          formats.diff = { resolution: chosen, url: mapPick('Diffuse', 'jpg') || mapPick('Diffuse', 'png') };
-          formats.nor_gl = { resolution: chosen, url: mapPick('nor_gl', 'png') || mapPick('nor_gl', 'jpg') };
-          formats.rough = { resolution: chosen, url: mapPick('Rough', 'jpg') || mapPick('Rough', 'png') };
+          const mapPick = (key, ext) => files[key]?.[chosen]?.[ext];
+          const diff = mapPick('Diffuse', 'jpg') || mapPick('Diffuse', 'png');
+          const nor = mapPick('nor_gl', 'png') || mapPick('nor_gl', 'jpg');
+          const rough = mapPick('Rough', 'jpg') || mapPick('Rough', 'png');
+          const ao = mapPick('AO', 'jpg') || mapPick('AO', 'png');
+          const disp = mapPick('Displacement', 'png') || mapPick('Displacement', 'jpg');
+          if (diff?.url) { formats.diff = { resolution: chosen, url: diff.url, size: diff.size || 0 }; pbrMaps.push({ name: asset.id + '_diff_' + chosen + '.' + diff.url.split('.').pop(), url: diff.url, size: diff.size || 0 }); }
+          if (nor?.url) { formats.nor_gl = { resolution: chosen, url: nor.url, size: nor.size || 0 }; pbrMaps.push({ name: asset.id + '_nor_gl_' + chosen + '.' + nor.url.split('.').pop(), url: nor.url, size: nor.size || 0 }); }
+          if (rough?.url) { formats.rough = { resolution: chosen, url: rough.url, size: rough.size || 0 }; pbrMaps.push({ name: asset.id + '_rough_' + chosen + '.' + rough.url.split('.').pop(), url: rough.url, size: rough.size || 0 }); }
+          if (ao?.url) pbrMaps.push({ name: asset.id + '_ao_' + chosen + '.' + ao.url.split('.').pop(), url: ao.url, size: ao.size || 0 });
+          if (disp?.url) pbrMaps.push({ name: asset.id + '_disp_' + chosen + '.' + disp.url.split('.').pop(), url: disp.url, size: disp.size || 0 });
         }
-        return { id: asset.id, type: asset.t, resolution: chosen, gltf_url: entry && entry.url, primary_url: entry && entry.url, include: includeMap, formats };
+
+        return { id: asset.id, type: asset.t, resolution: chosen, available_res: avail, gltf_url: entry?.url, primary_url: entry?.url, include: includeMap, formats, pbr_maps: pbrMaps };
       } catch (e) {
         if (asset.t === 'hdri') {
           const hdrUrl = 'https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/' + r + '/' + asset.id + '_' + r + '.hdr';
           return {
-            id: asset.id, type: 'hdri', resolution: r, primary_url: hdrUrl,
+            id: asset.id, type: 'hdri', resolution: r, available_res: ['1k', '2k', '4k', '8k'], primary_url: hdrUrl,
             formats: { hdr: { resolution: r, url: hdrUrl }, exr: { resolution: r, url: 'https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/' + r + '/' + asset.id + '_' + r + '.exr' }, jpg: { resolution: r, url: asset.thumbnail_url } },
           };
         }
         const folder = asset.t === 'texture' ? 'Textures' : 'Models';
         const gltfUrl = 'https://dl.polyhaven.org/file/ph-assets/' + folder + '/gltf/' + r + '/' + asset.id + '/' + asset.id + '_' + r + '.gltf';
         return {
-          id: asset.id, type: asset.t, resolution: r, gltf_url: gltfUrl, primary_url: gltfUrl, include: {},
+          id: asset.id, type: asset.t, resolution: r, available_res: ['1k', '2k', '4k'], gltf_url: gltfUrl, primary_url: gltfUrl, include: {},
           formats: {
-            gltf: { resolution: r, url: gltfUrl },
-            fbx: { resolution: r, url: 'https://dl.polyhaven.org/file/ph-assets/' + folder + '/fbx/' + r + '/' + asset.id + '/' + asset.id + '_' + r + '.fbx' },
-            blend: { resolution: r, url: 'https://dl.polyhaven.org/file/ph-assets/' + folder + '/blend/' + r + '/' + asset.id + '/' + asset.id + '_' + r + '.blend' },
-            usd: { resolution: r, url: 'https://dl.polyhaven.org/file/ph-assets/' + folder + '/usd/' + r + '/' + asset.id + '/' + asset.id + '_' + r + '.usd' },
+            gltf: { resolution: r, url: gltfUrl, include: {} },
+            fbx: { resolution: r, url: 'https://dl.polyhaven.org/file/ph-assets/' + folder + '/fbx/' + r + '/' + asset.id + '/' + asset.id + '_' + r + '.fbx', include: {} },
+            blend: { resolution: r, url: 'https://dl.polyhaven.org/file/ph-assets/' + folder + '/blend/' + r + '/' + asset.id + '/' + asset.id + '_' + r + '.blend', include: {} },
+            usd: { resolution: r, url: 'https://dl.polyhaven.org/file/ph-assets/' + folder + '/usd/' + r + '/' + asset.id + '/' + asset.id + '_' + r + '.usd', include: {} },
           },
         };
       }
@@ -718,7 +730,6 @@
 
     async function selectAsset(asset) {
       currentAsset = asset;
-      updateFormatOptions(asset.t);
       gridEl.querySelectorAll('.active-card').forEach((el) => el.classList.remove('active-card'));
       const activeBtn = gridEl.querySelector('[data-id="' + CSS.escape(asset.id) + '"]');
       if (activeBtn) activeBtn.classList.add('active-card');
@@ -789,18 +800,37 @@
       copyCodeBtn.disabled = true;
       cdnUrlBox.classList.add('skeleton-box');
       cdnUrlBox.textContent = 'Resolving CDN URL...';
-      setToast('Resolving CDN URLs for ' + asset.id + '...');
+      setToast('Loading available formats & sizes...');
 
       currentResolved = await resolveAssetUrls(asset, resEl.value);
       resLabel.textContent = currentResolved.resolution;
       cdnUrlBox.classList.remove('skeleton-box');
       cdnUrlBox.textContent = currentResolved.primary_url || '—';
 
+      if (currentResolved.available_res && currentResolved.available_res.length) {
+        modalResEl.innerHTML = '';
+        ['1k', '2k', '4k', '8k', '16k'].forEach((rv) => {
+          if (currentResolved.available_res.includes(rv)) {
+            const opt = document.createElement('option');
+            opt.value = rv;
+            opt.textContent = rv.toUpperCase();
+            if (rv === currentResolved.resolution) opt.selected = true;
+            modalResEl.appendChild(opt);
+          }
+        });
+      }
+
+      updateFormatOptions(currentResolved);
       downloadBtn.disabled = false;
       copyJsonBtn.disabled = false;
       copyCodeBtn.disabled = false;
-      setToast('Ready (' + currentResolved.resolution + ') — Download or Copy JSON / Code');
+      setToast('Ready (' + currentResolved.resolution.toUpperCase() + ') — Pick format & Download');
     }
+
+    modalResEl.addEventListener('change', () => {
+      resEl.value = modalResEl.value;
+      if (currentAsset) selectAsset(currentAsset);
+    });
 
     function triggerDownload(href, filename) {
       const a = document.createElement('a');
@@ -813,15 +843,99 @@
       a.remove();
     }
 
+    // Pure-JS Store ZIP builder (zero external dependencies)
+    const CRC_TABLE = (() => {
+      const t = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        t[i] = c >>> 0;
+      }
+      return t;
+    })();
+    function crc32(bytes) {
+      let c = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+      return (c ^ 0xffffffff) >>> 0;
+    }
+    function buildZipBlob(files) {
+      const enc = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+      for (const f of files) {
+        const nameBytes = enc.encode(f.name);
+        const data = f.data instanceof Uint8Array ? f.data : new Uint8Array(f.data);
+        const crc = crc32(data);
+        const lh = new DataView(new ArrayBuffer(30));
+        lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true);
+        lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true);
+        lh.setUint16(26, nameBytes.length, true);
+        localParts.push(new Uint8Array(lh.buffer), nameBytes, data);
+
+        const ch = new DataView(new ArrayBuffer(46));
+        ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true);
+        ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true);
+        ch.setUint16(28, nameBytes.length, true); ch.setUint32(42, offset, true);
+        centralParts.push(new Uint8Array(ch.buffer), nameBytes);
+        offset += 30 + nameBytes.length + data.length;
+      }
+      const cSize = centralParts.reduce((s, p) => s + p.length, 0);
+      const eocd = new DataView(new ArrayBuffer(22));
+      eocd.setUint32(0, 0x06054b50, true);
+      eocd.setUint16(8, files.length, true); eocd.setUint16(10, files.length, true);
+      eocd.setUint32(12, cSize, true); eocd.setUint32(16, offset, true);
+      return new Blob([...localParts, ...centralParts, new Uint8Array(eocd.buffer)], { type: 'application/zip' });
+    }
+
+    async function downloadBundleZip(entries, zipFilename) {
+      downloadBtn.disabled = true;
+      const fetched = [];
+      for (let i = 0; i < entries.length; i++) {
+        const item = entries[i];
+        setToast('Downloading ' + (i + 1) + '/' + entries.length + ': ' + item.name + '...');
+        const r = await fetch(item.url);
+        if (!r.ok) throw new Error('HTTP ' + r.status + ' on ' + item.name);
+        const buf = await r.arrayBuffer();
+        fetched.push({ name: item.name, data: new Uint8Array(buf) });
+      }
+      setToast('Packing ' + zipFilename + '...');
+      const zipBlob = buildZipBlob(fetched);
+      const url = URL.createObjectURL(zipBlob);
+      triggerDownload(url, zipFilename);
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      setToast('Downloaded ' + zipFilename + ' (' + fetched.length + ' files)!');
+      downloadBtn.disabled = false;
+    }
+
     downloadBtn.addEventListener('click', async () => {
       if (!currentResolved) return;
       const fmt = formatEl.value;
       const id = currentResolved.id;
 
-      if (fmt === 'gltf-cdn') {
-        const filename = id + '_' + currentResolved.resolution + '_cdn.gltf';
-        setToast('Preparing ' + filename + '...');
-        try {
+      try {
+        if (fmt === 'pbr-zip') {
+          const maps = currentResolved.pbr_maps || [];
+          await downloadBundleZip(maps, id + '_' + currentResolved.resolution + '_textures.zip');
+          return;
+        }
+
+        if (fmt.endsWith('-zip')) {
+          const baseFmt = fmt.replace('-zip', '');
+          const fmtInfo = currentResolved.formats?.[baseFmt];
+          if (!fmtInfo?.url) throw new Error('Format not available');
+          const mainName = fmtInfo.url.split('?')[0].split('/').pop();
+          const entries = [{ name: mainName, url: fmtInfo.url }];
+          for (const [relPath, info] of Object.entries(fmtInfo.include || {})) {
+            if (info?.url) entries.push({ name: relPath, url: info.url });
+          }
+          await downloadBundleZip(entries, id + '_' + fmtInfo.resolution + '_' + baseFmt + '.zip');
+          return;
+        }
+
+        if (fmt === 'gltf-cdn') {
+          const filename = id + '_' + currentResolved.resolution + '_cdn.gltf';
+          setToast('Preparing ' + filename + '...');
           const res = await fetch(currentResolved.gltf_url);
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const gltf = await res.json();
@@ -833,22 +947,22 @@
           triggerDownload(url, filename);
           setTimeout(() => URL.revokeObjectURL(url), 1000);
           setToast('Downloaded ' + filename + ' (CDN-linked!)');
-        } catch (err) {
-          triggerDownload(currentResolved.gltf_url, id + '_' + currentResolved.resolution + '.gltf');
-          setToast('Opened direct .gltf download');
+          return;
         }
-        return;
-      }
 
-      const fmtInfo = currentResolved.formats && currentResolved.formats[fmt];
-      if (!fmtInfo || !fmtInfo.url) {
-        setToast('Format ' + fmt + ' not available for ' + id);
-        return;
+        const fmtInfo = currentResolved.formats?.[fmt];
+        if (!fmtInfo?.url) {
+          setToast('Format ' + fmt + ' not available for ' + id);
+          return;
+        }
+        const ext = fmt === 'diff' || fmt === 'rough' || fmt === 'jpg' ? 'jpg' : fmt === 'nor_gl' ? 'png' : fmt;
+        const extFilename = id + '_' + fmtInfo.resolution + '.' + ext;
+        triggerDownload(fmtInfo.url, extFilename);
+        setToast('Downloading ' + extFilename + ' via Buxi Studio');
+      } catch (err) {
+        downloadBtn.disabled = false;
+        setToast('Download error: ' + err.message);
       }
-      const ext = fmt === 'diff' || fmt === 'rough' || fmt === 'jpg' ? 'jpg' : fmt === 'nor_gl' ? 'png' : fmt;
-      const extFilename = id + '_' + fmtInfo.resolution + '.' + ext;
-      triggerDownload(fmtInfo.url, extFilename);
-      setToast('Downloading ' + extFilename + ' via Buxi Studio');
     });
 
     copyJsonBtn.addEventListener('click', async () => {
