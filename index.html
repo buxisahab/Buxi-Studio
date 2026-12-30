@@ -639,6 +639,80 @@
 
     formatEl.addEventListener('change', updateSizeReadout);
 
+    function appendCards(startIdx, endIdx) {
+      const oldMore = document.getElementById('load-more-wrap');
+      if (oldMore) oldMore.remove();
+
+      const slice = filteredList.slice(startIdx, endIdx);
+      for (const m of slice) {
+        const isActive = currentAsset && currentAsset.id === m.id;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.dataset.id = m.id;
+        card.className = 'text-left rounded-xl overflow-hidden glass-card transition-all flex flex-col ' + (isActive ? 'active-card' : '');
+        const subMeta = m.t === 'model' ? (m.polycount || 0).toLocaleString() + ' tris' : (m.categories || []).slice(0, 2).join(', ') || m.t;
+
+        card.innerHTML =
+          '<div class="asset-card-img skeleton-box relative w-full overflow-hidden">' +
+            '<img src="' + m.thumbnail_url + '" loading="lazy" onload="this.classList.add(\'loaded\'); this.parentElement.classList.remove(\'skeleton-box\')" alt="' + (m.name || m.id) + '" class="img-fade w-full h-full object-cover" />' +
+            '<span class="absolute top-2 right-2 text-xs font-bold uppercase px-1.5 py-0.5 rounded pill-gold">' + m.t + '</span>' +
+          '</div>' +
+          '<div class="p-2.5 w-full">' +
+            '<div class="text-xs font-bold text-[#1f1910] truncate">' + (m.name || m.id) + '</div>' +
+            '<div class="text-xs muted-gold truncate mt-0.5">' + subMeta + '</div>' +
+          '</div>';
+
+        card.addEventListener('click', () => {
+          selectAsset(m);
+          openMobileSheet();
+        });
+        gridEl.appendChild(card);
+      }
+      renderedCount = Math.min(endIdx, filteredList.length);
+
+      if (renderedCount < filteredList.length) {
+        const wrap = document.createElement('div');
+        wrap.id = 'load-more-wrap';
+        wrap.className = 'col-span-full flex justify-center py-4';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-5 py-2.5 rounded-xl gold-btn text-xs font-bold';
+        btn.textContent = 'Load More (' + (filteredList.length - renderedCount).toLocaleString() + ' remaining)';
+        btn.addEventListener('click', () => appendCards(renderedCount, renderedCount + PAGE_SIZE));
+        wrap.appendChild(btn);
+        gridEl.appendChild(wrap);
+      }
+    }
+
+    function renderGrid() {
+      const q = searchEl.value.trim().toLowerCase();
+      const cat = categoryEl.value;
+      filteredList = allAssets.filter((m) => {
+        if (activeType !== 'all' && m.t !== activeType) return false;
+        if (cat && !(m.categories || []).includes(cat)) return false;
+        if (q) {
+          const hay = (m.id + ' ' + (m.name || '') + ' ' + (m.tags || []).join(' ') + ' ' + (m.categories || []).join(' ')).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const countStr = filteredList.length.toLocaleString() + ' assets';
+      countEl.textContent = countStr;
+      if (countTopEl) countTopEl.textContent = filteredList.length.toLocaleString();
+      gridEl.innerHTML = '';
+      renderedCount = 0;
+      gridEl.scrollTop = 0;
+      appendCards(0, PAGE_SIZE);
+    }
+
+    gridEl.addEventListener('scroll', () => {
+      if (renderedCount >= filteredList.length) return;
+      if (gridEl.scrollTop + gridEl.clientHeight >= gridEl.scrollHeight - 500) {
+        appendCards(renderedCount, renderedCount + PAGE_SIZE);
+      }
+    });
+
     async function resolveAssetUrls(asset, wantedRes) {
       const r = wantedRes || '2k';
       try {
